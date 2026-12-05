@@ -1,7 +1,9 @@
 import { format } from 'date-fns';
+import { Phone } from 'lucide-react';
 import type { PageId } from '../components/AppShell';
 import type { StoreApi } from '../hooks/useStore';
 import { APP_TODAY, formatTime, isAppToday } from '../lib/dates';
+import { formatPhoneDisplay, telHref } from '../lib/phone';
 
 type Props = {
   store: StoreApi;
@@ -80,21 +82,31 @@ export function TodayPage({ store, onNavigate }: Props) {
         </div>
         <div className="row-list list-enter">
           {careDue.map((person) => (
-            <button
-              key={person.id}
-              className="row row-interactive"
-              onClick={() => onNavigate('care')}
-            >
+            <div key={person.id} className="row" style={{ gridTemplateColumns: 'auto 1fr' }}>
               <span className={`badge ${person.priority === 'high' ? 'high' : person.kind}`}>
                 {person.kind}
               </span>
               <span>
                 <p className="row-title">{person.name}</p>
                 <p className="row-sub">{person.situation}</p>
+                {person.phone && (
+                  <p className="row-sub" style={{ marginTop: 8 }}>
+                    <a
+                      className="phone-link tabular"
+                      href={telHref(person.phone)}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <Phone size={14} strokeWidth={1.75} aria-hidden />
+                      {formatPhoneDisplay(person.phone)}
+                    </a>
+                    <button className="link-quiet" style={{ marginLeft: 12 }} onClick={() => onNavigate('care')}>
+                      Open note
+                    </button>
+                  </p>
+                )}
                 <p className="row-body">{person.notes}</p>
               </span>
-              <span className="meta">Due today</span>
-            </button>
+            </div>
           ))}
         </div>
       </section>

@@ -946,3 +946,24 @@ h3,
 .composer input {
   flex: 1;
 }
+
+.phone-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.phone-link:hover {
+  text-decoration: underline;
+}
+
+a.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}

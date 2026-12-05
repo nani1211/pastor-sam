@@ -1,6 +1,7 @@
 import { Settings } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { AppShell, type PageId } from './components/AppShell';
+import { useReminders } from './hooks/useReminders';
 import { useStore } from './hooks/useStore';
 import { CalendarPage } from './pages/Calendar';
 import { CarePage } from './pages/Care';
@@ -26,6 +27,8 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = resolveTheme(store.state.settings.theme);
   }, [store.state.settings.theme]);
+
+  useReminders(store.state);
 
   let content = <TodayPage store={store} onNavigate={setPage} />;
   if (page === 'sermons') content = <SermonsPage store={store} />;

@@ -7,6 +7,7 @@ export const SAMPLE_STATE: AppState = {
     theme: 'light',
     churchName: 'Grace Fellowship',
     weeklyFocus: 'Prepare Sunday’s message on steadfast hope — and call the Rivera family after surgery.',
+    remindersEnabled: true,
   },
   sermons: [
     {
@@ -62,6 +63,7 @@ export const SAMPLE_STATE: AppState = {
     {
       id: 'c1',
       name: 'Elena Rivera',
+      phone: '312-555-0142',
       situation: 'Recovering from knee surgery; husband Miguel is primary caregiver.',
       lastContact: '2026-12-03',
       nextFollowUp: '2026-12-05',
@@ -72,6 +74,7 @@ export const SAMPLE_STATE: AppState = {
     {
       id: 'c2',
       name: 'James Okonkwo',
+      phone: '773-555-0198',
       situation: 'New to the congregation; recently relocated for work.',
       lastContact: '2026-11-30',
       nextFollowUp: '2026-12-07',
@@ -82,6 +85,7 @@ export const SAMPLE_STATE: AppState = {
     {
       id: 'c3',
       name: 'Margaret Chen',
+      phone: '847-555-0166',
       situation: 'Grieving the loss of her sister; lives alone.',
       lastContact: '2026-12-01',
       nextFollowUp: '2026-12-06',
@@ -92,6 +96,7 @@ export const SAMPLE_STATE: AppState = {
     {
       id: 'c4',
       name: 'The Walsh family',
+      phone: '630-555-0114',
       situation: 'Discerning a move; kids in youth group.',
       lastContact: '2026-11-23',
       nextFollowUp: '2026-12-10',

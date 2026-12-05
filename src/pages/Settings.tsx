@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { StoreApi } from '../hooks/useStore';
 import type { ThemePreference } from '../types';
 
@@ -5,6 +6,36 @@ type Props = { store: StoreApi };
 
 export function SettingsPage({ store }: Props) {
   const { state, updateSettings, resetSample } = store;
+  const [notifState, setNotifState] = useState<NotificationPermission | 'unsupported'>(
+    'default',
+  );
+  const [installHint, setInstallHint] = useState(
+    'On iPhone: Share → Add to Home Screen. On Android Chrome: menu → Install app / Add to Home screen.',
+  );
+
+  useEffect(() => {
+    if (!('Notification' in window)) {
+      setNotifState('unsupported');
+      return;
+    }
+    setNotifState(Notification.permission);
+  }, []);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallHint('Install is ready — use your browser’s Install / Add to Home Screen prompt.');
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  async function enableReminders() {
+    updateSettings({ remindersEnabled: true });
+    if (!('Notification' in window)) return;
+    const perm = await Notification.requestPermission();
+    setNotifState(perm);
+  }
 
   return (
     <div className="page">
@@ -51,6 +82,44 @@ export function SettingsPage({ store }: Props) {
             <option value="warm">Warmer stone</option>
             <option value="system">Follow system (light bias)</option>
           </select>
+        </div>
+
+        <div className="field">
+          <label>Daily reminders</label>
+          <p className="field-help" style={{ marginBottom: 10 }}>
+            Gentle browser alerts when care follow-ups or tasks are due today.
+            {notifState === 'granted'
+              ? ' Notifications are on.'
+              : notifState === 'denied'
+                ? ' Notifications are blocked in the browser — allow them for this site to get pings.'
+                : notifState === 'unsupported'
+                  ? ' This browser doesn’t support notifications.'
+                  : ''}
+          </p>
+          <div className="card-actions" style={{ marginTop: 0, paddingTop: 0, borderTop: 'none' }}>
+            <button
+              className="cta"
+              type="button"
+              onClick={() => void enableReminders()}
+            >
+              Turn on reminders
+            </button>
+            <button
+              className="cta secondary"
+              type="button"
+              onClick={() => updateSettings({ remindersEnabled: false })}
+            >
+              Pause reminders
+            </button>
+          </div>
+          <p className="meta" style={{ marginTop: 8 }}>
+            Status: {state.settings.remindersEnabled ? 'enabled' : 'paused'}
+          </p>
+        </div>
+
+        <div className="field">
+          <label>Add to Home Screen</label>
+          <p className="field-help">{installHint}</p>
         </div>
 
         <button className="cta secondary" type="button" onClick={resetSample}>

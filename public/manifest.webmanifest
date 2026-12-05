@@ -4,8 +4,9 @@
   "description": "A calm personal companion for sermon prep, pastoral care, prayer, and daily ministry.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FBF7F0",
-  "theme_color": "#1B3A2F",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF8F5",
+  "theme_color": "#1E293B",
   "icons": [
     {
       "src": "/favicon.svg",

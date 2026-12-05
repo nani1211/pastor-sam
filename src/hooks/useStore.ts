@@ -16,11 +16,18 @@ function loadState(): AppState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(SAMPLE_STATE);
     const parsed = JSON.parse(raw) as AppState;
+    const sampleById = Object.fromEntries(SAMPLE_STATE.care.map((c) => [c.id, c]));
+    const care = (parsed.care ?? SAMPLE_STATE.care).map((person) => ({
+      ...sampleById[person.id],
+      ...person,
+      phone: person.phone || sampleById[person.id]?.phone,
+    }));
     return {
       ...structuredClone(SAMPLE_STATE),
       ...parsed,
       settings: { ...SAMPLE_STATE.settings, ...parsed.settings },
       reading: { ...SAMPLE_STATE.reading, ...parsed.reading },
+      care,
     };
   } catch {
     return structuredClone(SAMPLE_STATE);

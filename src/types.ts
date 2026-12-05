@@ -11,6 +11,8 @@ export interface Settings {
   theme: ThemePreference;
   churchName: string;
   weeklyFocus: string;
+  /** Browser notifications for due care/tasks */
+  remindersEnabled: boolean;
 }
 
 export interface Sermon {
@@ -27,6 +29,7 @@ export interface Sermon {
 export interface CarePerson {
   id: string;
   name: string;
+  phone?: string;
   situation: string;
   lastContact: string;
   nextFollowUp: string;

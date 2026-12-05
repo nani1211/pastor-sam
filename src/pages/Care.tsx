@@ -1,6 +1,8 @@
+import { Phone } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { StoreApi } from '../hooks/useStore';
 import { formatHumanDate } from '../lib/dates';
+import { formatPhoneDisplay, telHref } from '../lib/phone';
 import type { CarePerson } from '../types';
 
 type Props = { store: StoreApi };
@@ -76,6 +78,9 @@ export function CarePage({ store }: Props) {
                 Follow up {formatHumanDate(person.nextFollowUp)}
                 {person.priority === 'high' ? ' · Needs attention' : ''}
               </p>
+              {person.phone && (
+                <p className="row-sub tabular">{formatPhoneDisplay(person.phone)}</p>
+              )}
             </span>
             <span className="meta">{person.priority}</span>
           </button>
@@ -90,12 +95,31 @@ export function CarePage({ store }: Props) {
           </span>
         </div>
         <p style={{ margin: '0 0 10px', lineHeight: 1.5, fontSize: 15 }}>{active.situation}</p>
+        {active.phone && (
+          <p className="row-sub" style={{ margin: '0 0 8px' }}>
+            <a className="phone-link tabular" href={telHref(active.phone)}>
+              <Phone size={14} strokeWidth={1.75} aria-hidden />
+              {formatPhoneDisplay(active.phone)}
+            </a>
+          </p>
+        )}
         <p className="meta">
           Last contact {formatHumanDate(active.lastContact)} · next{' '}
           {formatHumanDate(active.nextFollowUp)}
         </p>
 
         <div className="field" style={{ marginTop: 16 }}>
+          <label htmlFor="care-phone">Phone</label>
+          <input
+            id="care-phone"
+            className="tabular"
+            value={active.phone ?? ''}
+            onChange={(e) => updateCare(active.id, { phone: e.target.value })}
+            placeholder="312-555-0100"
+          />
+        </div>
+
+        <div className="field">
           <label htmlFor="care-notes">Care notes</label>
           <textarea
             id="care-notes"
@@ -132,8 +156,13 @@ export function CarePage({ store }: Props) {
         </div>
 
         <div className="card-actions">
+          {active.phone && (
+            <a className="cta" href={telHref(active.phone)}>
+              Call now
+            </a>
+          )}
           <button
-            className="cta"
+            className="cta secondary"
             onClick={() =>
               updateCare(active.id, {
                 lastContact: '2026-12-05',
