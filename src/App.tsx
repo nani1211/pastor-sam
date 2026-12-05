@@ -3,13 +3,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { AppShell, type PageId } from './components/AppShell';
 import { useReminders } from './hooks/useReminders';
 import { useStore } from './hooks/useStore';
-import { CalendarPage } from './pages/Calendar';
-import { CarePage } from './pages/Care';
-import { PrayerPage } from './pages/Prayer';
-import { SermonsPage } from './pages/Sermons';
-import { SettingsPage } from './pages/Settings';
-import { TasksPage } from './pages/Tasks';
-import { TodayPage } from './pages/Today';
+import { CalendarPage } from './views/Calendar';
+import { CarePage } from './views/Care';
+import { PrayerPage } from './views/Prayer';
+import { SermonsPage } from './views/Sermons';
+import { SettingsPage } from './views/Settings';
+import { TasksPage } from './views/Tasks';
+import { TodayPage } from './views/Today';
 
 function resolveTheme(theme: string) {
   if (theme === 'warm') return 'warm';

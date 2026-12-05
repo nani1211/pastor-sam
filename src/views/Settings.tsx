@@ -1,11 +1,21 @@
 import { useEffect, useState } from 'react';
-import type { StoreApi } from '../hooks/useStore';
+import type { StoreApi, SyncStatus } from '../hooks/useStore';
 import type { ThemePreference } from '../types';
 
 type Props = { store: StoreApi };
 
+function syncLabel(status: SyncStatus, cloudReady: boolean) {
+  if (!cloudReady) return 'On this device only (cloud not reached)';
+  if (status === 'loading') return 'Checking cloud…';
+  if (status === 'saving') return 'Saving to your cloud desk…';
+  if (status === 'synced') return 'Saved to your cloud desk';
+  if (status === 'error') return 'Couldn’t reach the cloud — still saved here';
+  return 'On this device';
+}
+
 export function SettingsPage({ store }: Props) {
-  const { state, updateSettings, resetSample } = store;
+  const { state, updateSettings, resetSample, syncStatus, cloudReady, viewerName, syncNow } =
+    store;
   const [notifState, setNotifState] = useState<NotificationPermission | 'unsupported'>(
     'default',
   );
@@ -52,6 +62,14 @@ export function SettingsPage({ store }: Props) {
             style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 16 }}
           />
         </div>
+
+        <div className="status-strip" style={{ marginBottom: 16 }}>
+          <span className={`status-pill ${cloudReady && syncStatus === 'synced' ? 'calm' : 'meta'}`}>
+            {syncLabel(syncStatus, cloudReady)}
+          </span>
+          {viewerName && <span className="status-pill meta">{viewerName}</span>}
+        </div>
+
         <div className="field">
           <label htmlFor="display-name">What to call you</label>
           <input
@@ -88,6 +106,17 @@ export function SettingsPage({ store }: Props) {
             <option value="warm">A bit warmer</option>
             <option value="system">Match the phone</option>
           </select>
+        </div>
+
+        <div className="field">
+          <label>Cloud desk</label>
+          <p className="field-help" style={{ marginBottom: 10 }}>
+            When published as a private Cursor app, your notes follow you across devices.
+            Locally you get a simulated sign-in and an in-memory database.
+          </p>
+          <button className="cta secondary" type="button" onClick={() => void syncNow()}>
+            Save to cloud now
+          </button>
         </div>
 
         <div className="field">
@@ -128,7 +157,7 @@ export function SettingsPage({ store }: Props) {
           Start over with sample week
         </button>
         <p className="sample-note">
-          Everything stays on this device. It’s your desk — not the church’s website.
+          Care notes stay private to your signed-in desk. This isn’t the church website.
         </p>
       </div>
     </div>
