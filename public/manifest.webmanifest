@@ -1,0 +1,18 @@
+{
+  "name": "Pastor Sam",
+  "short_name": "Pastor Sam",
+  "description": "A calm personal companion for sermon prep, pastoral care, prayer, and daily ministry.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF8F5",
+  "theme_color": "#1E293B",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
