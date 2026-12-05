@@ -1,0 +1,87 @@
+export type ThemePreference = 'light' | 'warm' | 'system';
+
+export type Priority = 'high' | 'medium' | 'low';
+
+export type CareKind = 'visit' | 'call' | 'prayer' | 'note';
+
+export type EventKind = 'service' | 'meeting' | 'study' | 'care' | 'personal';
+
+export interface Settings {
+  displayName: string;
+  theme: ThemePreference;
+  churchName: string;
+  weeklyFocus: string;
+}
+
+export interface Sermon {
+  id: string;
+  title: string;
+  series: string;
+  status: 'idea' | 'outline' | 'draft' | 'ready' | 'preached';
+  scripture: string[];
+  outline: string[];
+  draftSections: { heading: string; body: string }[];
+  updatedAt: string;
+}
+
+export interface CarePerson {
+  id: string;
+  name: string;
+  situation: string;
+  lastContact: string;
+  nextFollowUp: string;
+  kind: CareKind;
+  notes: string;
+  priority: Priority;
+}
+
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  kind: EventKind;
+  start: string;
+  end: string;
+  location?: string;
+  notes?: string;
+}
+
+export interface PrayerItem {
+  id: string;
+  title: string;
+  detail: string;
+  answered: boolean;
+  createdAt: string;
+}
+
+export interface ReadingDay {
+  day: number;
+  passage: string;
+  completed: boolean;
+}
+
+export interface ReadingPlan {
+  name: string;
+  streak: number;
+  longestStreak: number;
+  days: ReadingDay[];
+}
+
+export interface Task {
+  id: string;
+  title: string;
+  notes?: string;
+  priority: Priority;
+  dueDate: string;
+  done: boolean;
+  area: 'ministry' | 'prep' | 'care' | 'admin' | 'personal';
+}
+
+export interface AppState {
+  settings: Settings;
+  sermons: Sermon[];
+  care: CarePerson[];
+  events: CalendarEvent[];
+  prayers: PrayerItem[];
+  reading: ReadingPlan;
+  tasks: Task[];
+}
