@@ -24,8 +24,9 @@ export function formatTimeRange(start: string, end: string) {
   return `${formatTime(start)} – ${formatTime(end)}`;
 }
 
+/** Monday-start week so Saturday prep still includes upcoming Sunday services. */
 export function weekDays(from: Date = APP_TODAY) {
-  const start = startOfWeek(from, { weekStartsOn: 0 });
+  const start = startOfWeek(from, { weekStartsOn: 1 });
   return Array.from({ length: 7 }, (_, i) => addDays(start, i));
 }
 

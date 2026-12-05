@@ -31,12 +31,16 @@ export function CalendarPage({ store }: Props) {
       <div className="week-strip list-enter">
         {days.map((day) => {
           const active = isSameDay(day, selected);
+          const hasEvents = state.events.some((event) =>
+            isSameDay(parseISO(event.start), day),
+          );
           return (
             <button
               key={day.toISOString()}
               className={`week-day${active ? ' active' : ''}`}
               onClick={() => setSelected(day)}
               aria-pressed={active}
+              data-has-events={hasEvents ? 'true' : undefined}
             >
               <span className="dow">{format(day, 'EEE')}</span>
               <span className="dom">{format(day, 'd')}</span>
