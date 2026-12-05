@@ -38,13 +38,18 @@ export function TasksPage({ store }: Props) {
 
   return (
     <div className="page">
-      <p className="hero-kicker" style={{ color: 'var(--sage)' }}>Tasks</p>
-      <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--forest)', margin: '0 0 8px' }}>
+      <p className="eyebrow">Tasks</p>
+      <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 8px' }}>
         Ministry to-dos
       </h1>
-      <p className="meta" style={{ marginBottom: 18 }}>
+      <p className="meta" style={{ marginBottom: 14 }}>
         Personal priorities with due dates — keep the list short.
       </p>
+
+      <div className="status-strip">
+        <span className="status-pill tabular">{open.length} awaiting follow-up</span>
+        <span className="status-pill calm tabular">{done.length} done</span>
+      </div>
 
       <form onSubmit={onAdd} className="panel" style={{ marginBottom: 18 }}>
         <div className="field">
@@ -75,7 +80,7 @@ export function TasksPage({ store }: Props) {
 
       <div className="section-head">
         <h2>Open</h2>
-        <span>{open.length}</span>
+        <span className="tabular">{open.length}</span>
       </div>
       <div className="row-list list-enter">
         {open.map((task) => (
@@ -97,7 +102,7 @@ export function TasksPage({ store }: Props) {
         <section className="section" style={{ marginTop: 24 }}>
           <div className="section-head">
             <h2>Done</h2>
-            <span>{done.length}</span>
+            <span className="tabular">{done.length}</span>
           </div>
           <div className="row-list">
             {done.map((task) => (

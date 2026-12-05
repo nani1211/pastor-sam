@@ -24,6 +24,20 @@ export function formatTimeRange(start: string, end: string) {
   return `${formatTime(start)} – ${formatTime(end)}`;
 }
 
+/** “Today at 2:00 PM” or “Dec 4, 7:02 PM” */
+export function formatHumanDateTime(date: string | Date, now: Date = APP_TODAY) {
+  const d = typeof date === 'string' ? parseISO(date) : date;
+  const time = format(d, 'h:mm a');
+  if (isSameDay(d, now)) return `Today at ${time}`;
+  return `${format(d, 'MMM d')}, ${time}`;
+}
+
+export function formatHumanDate(date: string | Date, now: Date = APP_TODAY) {
+  const d = typeof date === 'string' ? parseISO(date) : date;
+  if (isSameDay(d, now)) return 'Today';
+  return format(d, 'MMM d');
+}
+
 /** Monday-start week so Saturday prep still includes upcoming Sunday services. */
 export function weekDays(from: Date = APP_TODAY) {
   const start = startOfWeek(from, { weekStartsOn: 1 });

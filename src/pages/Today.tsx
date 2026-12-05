@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
+import type { PageId } from '../components/AppShell';
 import type { StoreApi } from '../hooks/useStore';
 import { APP_TODAY, formatTime, isAppToday } from '../lib/dates';
-import type { PageId } from '../components/AppShell';
 
 type Props = {
   store: StoreApi;
@@ -16,7 +16,7 @@ export function TodayPage({ store, onNavigate }: Props) {
   const careDue = state.care
     .filter((c) => c.nextFollowUp <= '2026-12-05')
     .sort((a, b) => a.nextFollowUp.localeCompare(b.nextFollowUp));
-  const topTasks = state.tasks.filter((t) => !t.done).slice(0, 3);
+  const openTasks = state.tasks.filter((t) => !t.done);
 
   return (
     <div className="page">
@@ -24,9 +24,17 @@ export function TodayPage({ store, onNavigate }: Props) {
         <p className="hero-kicker">{format(APP_TODAY, 'EEEE · MMMM d')}</p>
         <h1 className="brand">Pastor Sam</h1>
         <p className="hero-lede">
-          A quiet place for today’s focus, the people in your care, and the word you’re preparing.
+          Your quiet desk for today’s focus, the people in your care, and the word you’re preparing.
         </p>
       </header>
+
+      <div className="status-strip list-enter">
+        <span className="status-pill tabular">
+          {careDue.length} awaiting follow-up
+        </span>
+        <span className="status-pill meta tabular">{openTasks.length} open tasks</span>
+        <span className="status-pill calm tabular">{state.reading.streak}-day streak</span>
+      </div>
 
       <section className="section">
         <div className="focus-plane">
@@ -38,20 +46,26 @@ export function TodayPage({ store, onNavigate }: Props) {
       <section className="section">
         <div className="section-head">
           <h2>Next up</h2>
-          <button className="meta" style={{ background: 'none', border: 'none' }} onClick={() => onNavigate('calendar')}>
-            Full week
+          <button className="link-quiet" onClick={() => onNavigate('calendar')}>
+            See the week
           </button>
         </div>
         <div className="row-list list-enter">
-          {todayEvents.length === 0 && <p className="empty">No appointments on the sample calendar for today.</p>}
+          {todayEvents.length === 0 && (
+            <p className="empty">Nothing on the calendar for today.</p>
+          )}
           {todayEvents.map((event) => (
-            <button key={event.id} className="row row-interactive" onClick={() => onNavigate('calendar')}>
+            <button
+              key={event.id}
+              className="row row-interactive"
+              onClick={() => onNavigate('calendar')}
+            >
               <span className="time-chip">{formatTime(event.start)}</span>
               <span>
                 <p className="row-title">{event.title}</p>
                 <p className="row-sub">{event.location || event.kind}</p>
               </span>
-              <span className="badge">{event.kind}</span>
+              <span className={`badge ${event.kind}`}>{event.kind}</span>
             </button>
           ))}
         </div>
@@ -59,20 +73,27 @@ export function TodayPage({ store, onNavigate }: Props) {
 
       <section className="section">
         <div className="section-head">
-          <h2>Care reminders</h2>
-          <button className="meta" style={{ background: 'none', border: 'none' }} onClick={() => onNavigate('care')}>
-            All people
+          <h2>People to check on</h2>
+          <button className="link-quiet" onClick={() => onNavigate('care')}>
+            All care notes
           </button>
         </div>
         <div className="row-list list-enter">
           {careDue.map((person) => (
-            <button key={person.id} className="row row-interactive" onClick={() => onNavigate('care')}>
-              <span className={`badge ${person.priority}`}>{person.kind}</span>
+            <button
+              key={person.id}
+              className="row row-interactive"
+              onClick={() => onNavigate('care')}
+            >
+              <span className={`badge ${person.priority === 'high' ? 'high' : person.kind}`}>
+                {person.kind}
+              </span>
               <span>
                 <p className="row-title">{person.name}</p>
                 <p className="row-sub">{person.situation}</p>
+                <p className="row-body">{person.notes}</p>
               </span>
-              <span className="meta">due</span>
+              <span className="meta">Due today</span>
             </button>
           ))}
         </div>
@@ -84,25 +105,25 @@ export function TodayPage({ store, onNavigate }: Props) {
         </div>
         <div className="quick-actions list-enter">
           <button className="action" onClick={() => onNavigate('sermons')}>
-            <strong>Open sermon draft</strong>
+            <strong>Continue sermon</strong>
             <span>Hope That Holds</span>
           </button>
           <button className="action" onClick={() => onNavigate('prayer')}>
             <strong>Prayer & reading</strong>
-            <span>{state.reading.streak}-day streak</span>
+            <span className="tabular">{state.reading.streak}-day streak</span>
           </button>
           <button className="action" onClick={() => onNavigate('tasks')}>
             <strong>Ministry tasks</strong>
-            <span>{topTasks.length} open today</span>
+            <span className="tabular">{openTasks.length} still open</span>
           </button>
           <button className="action" onClick={() => onNavigate('care')}>
             <strong>Log a follow-up</strong>
-            <span>Visit · call · prayer</span>
+            <span>Visit, call, or prayer</span>
           </button>
         </div>
       </section>
 
-      <p className="sample-note">Sample data for Dec 5, 2026 · changes stay on this device.</p>
+      <p className="sample-note">Sample week of Dec 5, 2026 · saved only on this device.</p>
     </div>
   );
 }

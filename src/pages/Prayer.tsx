@@ -19,8 +19,8 @@ export function PrayerPage({ store }: Props) {
 
   return (
     <div className="page">
-      <p className="hero-kicker" style={{ color: 'var(--sage)' }}>Prayer & reading</p>
-      <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--forest)', margin: '0 0 16px' }}>
+      <p className="eyebrow">Prayer & reading</p>
+      <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 16px' }}>
         Habits of attention
       </h1>
 
@@ -30,8 +30,11 @@ export function PrayerPage({ store }: Props) {
           <p className="streak-label">day streak · {state.reading.name}</p>
         </div>
         <div style={{ textAlign: 'right' }}>
-          <p style={{ margin: 0, fontSize: '0.85rem', opacity: 0.8 }}>Longest</p>
-          <p style={{ margin: '4px 0 0', fontFamily: 'var(--font-display)', fontSize: '1.8rem' }}>
+          <p style={{ margin: 0, fontSize: '0.85rem', opacity: 0.75 }}>Longest</p>
+          <p
+            className="tabular"
+            style={{ margin: '4px 0 0', fontFamily: 'var(--font-display)', fontSize: '1.8rem' }}
+          >
             {state.reading.longestStreak}
           </p>
         </div>
@@ -40,7 +43,7 @@ export function PrayerPage({ store }: Props) {
       <section className="section" style={{ marginTop: 22 }}>
         <div className="section-head">
           <h2>Today’s reading</h2>
-          <span>Day {nextReading?.day}</span>
+          <span className="tabular">Day {nextReading?.day}</span>
         </div>
         {nextReading && (
           <button
@@ -50,9 +53,11 @@ export function PrayerPage({ store }: Props) {
             <span className="check">{nextReading.completed ? '✓' : ''}</span>
             <span>
               <p className="row-title">{nextReading.passage}</p>
-              <p className="row-sub">{nextReading.completed ? 'Completed' : 'Tap to mark complete'}</p>
+              <p className="row-sub">
+                {nextReading.completed ? 'Completed' : 'Tap when you’ve finished'}
+              </p>
             </span>
-            <span className="badge">read</span>
+            <span className="badge read">read</span>
           </button>
         )}
 
@@ -76,24 +81,17 @@ export function PrayerPage({ store }: Props) {
       <section className="section">
         <div className="section-head">
           <h2>Prayer list</h2>
-          <span>{openPrayers.length} open</span>
+          <span className="tabular">{openPrayers.length} open</span>
         </div>
 
-        <form onSubmit={onAdd} style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+        <form className="composer" onSubmit={onAdd}>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Add a prayer…"
+            placeholder="Add someone or something to pray for…"
             aria-label="New prayer"
-            style={{
-              flex: 1,
-              border: '1px solid var(--line)',
-              borderRadius: 12,
-              padding: '12px 14px',
-              background: 'var(--surface-strong)',
-            }}
           />
-          <button className="cta" type="submit" style={{ animation: 'none' }}>
+          <button className="cta" type="submit">
             Add
           </button>
         </form>
@@ -112,10 +110,16 @@ export function PrayerPage({ store }: Props) {
 
         {answered.length > 0 && (
           <>
-            <h3 style={{ marginTop: 22, fontSize: '1rem', color: 'var(--muted)' }}>Answered</h3>
+            <h3 style={{ marginTop: 22, fontSize: '1rem', color: 'var(--ink-muted)' }}>
+              Answered
+            </h3>
             <div className="row-list">
               {answered.map((prayer) => (
-                <button key={prayer.id} className="task-row done" onClick={() => togglePrayer(prayer.id)}>
+                <button
+                  key={prayer.id}
+                  className="task-row done"
+                  onClick={() => togglePrayer(prayer.id)}
+                >
                   <span className="check">✓</span>
                   <span>
                     <p className="row-title">{prayer.title}</p>

@@ -8,8 +8,8 @@ export function SettingsPage({ store }: Props) {
 
   return (
     <div className="page">
-      <p className="hero-kicker" style={{ color: 'var(--sage)' }}>Settings</p>
-      <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--forest)', margin: '0 0 18px' }}>
+      <p className="eyebrow">Setup</p>
+      <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 18px' }}>
         Profile
       </h1>
 
@@ -24,7 +24,7 @@ export function SettingsPage({ store }: Props) {
           />
         </div>
         <div className="field">
-          <label htmlFor="church-name">Congregation label</label>
+          <label htmlFor="church-name">Congregation</label>
           <input
             id="church-name"
             value={state.settings.churchName}
@@ -37,17 +37,18 @@ export function SettingsPage({ store }: Props) {
             id="weekly-focus"
             value={state.settings.weeklyFocus}
             onChange={(e) => updateSettings({ weeklyFocus: e.target.value })}
+            placeholder="What deserves your attention this week?"
           />
         </div>
         <div className="field">
-          <label htmlFor="theme">Theme preference</label>
+          <label htmlFor="theme">Theme</label>
           <select
             id="theme"
             value={state.settings.theme}
             onChange={(e) => updateSettings({ theme: e.target.value as ThemePreference })}
           >
-            <option value="light">Light parchment</option>
-            <option value="warm">Warmer parchment</option>
+            <option value="light">Light alabaster</option>
+            <option value="warm">Warmer stone</option>
             <option value="system">Follow system (light bias)</option>
           </select>
         </div>
@@ -56,7 +57,7 @@ export function SettingsPage({ store }: Props) {
           Reset sample data
         </button>
         <p className="sample-note">
-          Pastor Sam keeps notes on this device only. No church CMS, no public site — a personal daily tool.
+          Pastor Sam keeps notes on this device only. No church CMS — a personal daily tool.
         </p>
       </div>
     </div>

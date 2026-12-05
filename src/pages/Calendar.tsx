@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
 import { format, isSameDay, parseISO } from 'date-fns';
+import { useMemo, useState } from 'react';
 import type { StoreApi } from '../hooks/useStore';
 import { APP_TODAY, formatTimeRange, weekDays } from '../lib/dates';
 
@@ -20,8 +20,8 @@ export function CalendarPage({ store }: Props) {
 
   return (
     <div className="page">
-      <p className="hero-kicker" style={{ color: 'var(--sage)' }}>Calendar</p>
-      <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--forest)', margin: '0 0 8px' }}>
+      <p className="eyebrow">Calendar</p>
+      <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 8px' }}>
         This week
       </h1>
       <p className="meta" style={{ marginBottom: 18 }}>
@@ -51,22 +51,26 @@ export function CalendarPage({ store }: Props) {
 
       <div className="section-head">
         <h2>{format(selected, 'EEEE, MMM d')}</h2>
-        <span>{events.length} planned</span>
+        <span className="tabular">{events.length} planned</span>
       </div>
 
       <div className="row-list list-enter">
-        {events.length === 0 && <p className="empty">Nothing scheduled for this day in the sample week.</p>}
+        {events.length === 0 && (
+          <p className="empty">Nothing scheduled for this day.</p>
+        )}
         {events.map((event) => (
           <div key={event.id} className="panel">
             <div className="section-head" style={{ marginBottom: 6 }}>
               <h3 style={{ margin: 0 }}>{event.title}</h3>
-              <span className="badge">{event.kind}</span>
+              <span className={`badge ${event.kind}`}>{event.kind}</span>
             </div>
-            <p className="row-sub" style={{ margin: 0 }}>
+            <p className="row-sub tabular" style={{ margin: 0 }}>
               {formatTimeRange(event.start, event.end)}
               {event.location ? ` · ${event.location}` : ''}
             </p>
-            {event.notes && <p style={{ margin: '10px 0 0', lineHeight: 1.45 }}>{event.notes}</p>}
+            {event.notes && (
+              <p style={{ margin: '12px 0 0', lineHeight: 1.5, fontSize: 15 }}>{event.notes}</p>
+            )}
           </div>
         ))}
       </div>

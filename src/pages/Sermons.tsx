@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
 import { format, parseISO } from 'date-fns';
+import { useMemo, useState } from 'react';
 import type { StoreApi } from '../hooks/useStore';
 import type { Sermon } from '../types';
 
@@ -18,7 +18,10 @@ export function SermonsPage({ store }: Props) {
   if (!active) {
     return (
       <div className="page">
-        <h1 className="brand" style={{ fontSize: '2rem', color: 'var(--forest)' }}>Sermon prep</h1>
+        <p className="eyebrow">Sermon prep</p>
+        <h1 className="brand" style={{ fontSize: '2rem', color: 'var(--ink)' }}>
+          Outline & draft
+        </h1>
         <p className="empty">No sermons yet.</p>
       </div>
     );
@@ -26,14 +29,13 @@ export function SermonsPage({ store }: Props) {
 
   return (
     <div className="page">
-      <div className="section-head">
-        <div>
-          <p className="hero-kicker" style={{ color: 'var(--sage)' }}>Sermon prep</p>
-          <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--forest)', margin: 0 }}>
-            Outline & draft
-          </h1>
-        </div>
-      </div>
+      <p className="eyebrow">Sermon prep</p>
+      <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 8px' }}>
+        Outline & draft
+      </h1>
+      <p className="meta" style={{ marginBottom: 18 }}>
+        Scripture, outline, and draft sections for the message you’re shaping.
+      </p>
 
       <div className="row-list list-enter" style={{ marginBottom: 20 }}>
         {[...state.sermons]
@@ -45,7 +47,7 @@ export function SermonsPage({ store }: Props) {
               onClick={() => setActiveId(sermon.id)}
               style={
                 sermon.id === active.id
-                  ? { borderColor: 'rgba(47, 90, 69, 0.35)', background: 'rgba(255,253,247,0.95)' }
+                  ? { borderColor: '#d9d2c6', boxShadow: 'var(--shadow-lift)' }
                   : undefined
               }
             >
@@ -54,7 +56,7 @@ export function SermonsPage({ store }: Props) {
                 <p className="row-title">{sermon.title}</p>
                 <p className="row-sub">{sermon.series}</p>
               </span>
-              <span className="meta">{format(parseISO(sermon.updatedAt), 'MMM d')}</span>
+              <span className="meta tabular">{format(parseISO(sermon.updatedAt), 'MMM d')}</span>
             </button>
           ))}
       </div>
@@ -69,10 +71,10 @@ export function SermonsPage({ store }: Props) {
               updateSermon(active.id, { status: e.target.value as Sermon['status'] })
             }
             style={{
-              border: '1px solid var(--line)',
+              border: '1px solid var(--border)',
               borderRadius: 10,
               padding: '8px 10px',
-              background: 'var(--surface-strong)',
+              background: 'var(--card)',
             }}
           >
             {STATUS_ORDER.map((status) => (
@@ -110,11 +112,11 @@ export function SermonsPage({ store }: Props) {
 
         {active.draftSections.length === 0 && (
           <p className="empty" style={{ marginTop: 16 }}>
-            Outline stage — draft sections appear once writing begins.
+            Still in outline — draft sections appear once writing begins.
           </p>
         )}
 
-        <div style={{ marginTop: 18, display: 'flex', gap: 10 }}>
+        <div className="card-actions">
           <button
             className="cta"
             onClick={() =>

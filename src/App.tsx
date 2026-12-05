@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { Settings } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { AppShell, type PageId } from './components/AppShell';
 import { useStore } from './hooks/useStore';
 import { CalendarPage } from './pages/Calendar';
@@ -17,6 +18,10 @@ function resolveTheme(theme: string) {
 export default function App() {
   const store = useStore();
   const [page, setPage] = useState<PageId>('today');
+  const careDueCount = useMemo(
+    () => store.state.care.filter((c) => c.nextFollowUp <= '2026-12-05').length,
+    [store.state.care],
+  );
 
   useEffect(() => {
     document.documentElement.dataset.theme = resolveTheme(store.state.settings.theme);
@@ -31,37 +36,15 @@ export default function App() {
   if (page === 'settings') content = <SettingsPage store={store} />;
 
   return (
-    <AppShell page={page} onNavigate={setPage}>
+    <AppShell page={page} onNavigate={setPage} careDueCount={careDueCount}>
       <div key={page}>{content}</div>
       {page !== 'settings' && (
         <button
+          className={`settings-fab${page === 'today' ? ' on-hero' : ''}`}
           aria-label="Open settings"
           onClick={() => setPage('settings')}
-          style={{
-            position: 'fixed',
-            top: 14,
-            right: 14,
-            zIndex: 30,
-            width: 40,
-            height: 40,
-            borderRadius: 12,
-            border: '1px solid var(--line)',
-            background: page === 'today' ? 'rgba(255,248,235,0.18)' : 'rgba(251,247,240,0.9)',
-            color: page === 'today' ? 'var(--parchment)' : 'var(--forest)',
-            display: 'grid',
-            placeItems: 'center',
-            backdropFilter: 'blur(8px)',
-          }}
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
-            <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.7" />
-            <path
-              d="M12 3.5v2.2M12 18.3v2.2M4.9 6.5l1.6 1.5M17.5 16l1.6 1.5M3.5 12h2.2M18.3 12h2.2M4.9 17.5l1.6-1.5M17.5 8l1.6-1.5"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-            />
-          </svg>
+          <Settings size={16} strokeWidth={1.75} aria-hidden />
         </button>
       )}
     </AppShell>
