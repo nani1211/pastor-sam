@@ -10,10 +10,55 @@ type Props = { store: StoreApi };
 export function SermonsPage({ store }: Props) {
   const { state, updateSermon } = store;
   const [activeId, setActiveId] = useState(state.sermons[0]?.id ?? '');
+  const [assistBusy, setAssistBusy] = useState(false);
+  const [assistNote, setAssistNote] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const active = useMemo(
     () => state.sermons.find((s) => s.id === activeId) ?? state.sermons[0],
     [state.sermons, activeId],
   );
+
+  async function suggestOutline() {
+    if (!active || assistBusy) return;
+    setAssistBusy(true);
+    setAssistNote(null);
+    try {
+      const res = await fetch('/api/ai/assist', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ kind: 'sermon_outline', sermonId: active.id }),
+      });
+      const data = (await res.json()) as {
+        suggestions?: string[];
+        note?: string;
+        source?: string;
+      };
+      if (!res.ok) {
+        setAssistNote('Couldn’t get suggestions right now.');
+        return;
+      }
+      setSuggestions(data.suggestions ?? []);
+      setAssistNote(
+        `${data.note ?? 'Optional helper.'}${data.source === 'model' ? ' · model' : ' · local'}`,
+      );
+    } catch {
+      setAssistNote('Couldn’t reach the helper.');
+    } finally {
+      setAssistBusy(false);
+    }
+  }
+
+  function keepSuggestion(line: string) {
+    if (!active) return;
+    if (active.outline.some((o) => o.trim().toLowerCase() === line.trim().toLowerCase())) {
+      return;
+    }
+    updateSermon(active.id, {
+      outline: [...active.outline, line],
+      status: active.status === 'idea' ? 'outline' : active.status,
+    });
+  }
 
   if (!active) {
     return (
@@ -44,7 +89,11 @@ export function SermonsPage({ store }: Props) {
             <button
               key={sermon.id}
               className="row row-interactive"
-              onClick={() => setActiveId(sermon.id)}
+              onClick={() => {
+                setActiveId(sermon.id);
+                setSuggestions([]);
+                setAssistNote(null);
+              }}
               style={
                 sermon.id === active.id
                   ? { borderColor: '#d9d2c6', boxShadow: 'var(--shadow-lift)' }
@@ -114,6 +163,39 @@ export function SermonsPage({ store }: Props) {
           <p className="empty" style={{ marginTop: 16 }}>
             Still collecting the bones. Writing comes next.
           </p>
+        )}
+
+        {state.settings.aiHelpersEnabled !== false && (
+          <div className="assist-block">
+            <button
+              className="cta secondary"
+              type="button"
+              disabled={assistBusy}
+              onClick={() => void suggestOutline()}
+            >
+              {assistBusy ? 'Thinking…' : 'Suggest outline points'}
+            </button>
+            <p className="field-help" style={{ marginTop: 8 }}>
+              Optional helper for your desk — never auto-writes the sermon.
+            </p>
+            {assistNote && <p className="meta">{assistNote}</p>}
+            {suggestions.length > 0 && (
+              <ul className="assist-list">
+                {suggestions.map((line) => (
+                  <li key={line}>
+                    <span>{line}</span>
+                    <button
+                      type="button"
+                      className="link-quiet"
+                      onClick={() => keepSuggestion(line)}
+                    >
+                      Keep
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
 
         <div className="card-actions">

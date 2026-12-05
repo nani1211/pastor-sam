@@ -16,6 +16,9 @@ export function CarePage({ store }: Props) {
   const { state, updateCare } = store;
   const [activeId, setActiveId] = useState(state.care[0]?.id ?? '');
   const [closeNote, setCloseNote] = useState('');
+  const [assistBusy, setAssistBusy] = useState(false);
+  const [assistNote, setAssistNote] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const people = useMemo(
     () =>
       [...state.care].sort((a, b) => {
@@ -44,6 +47,45 @@ export function CarePage({ store }: Props) {
 
   const canClose = closeNote.trim().length > 0;
 
+  async function summarizeCare() {
+    if (!active || assistBusy) return;
+    setAssistBusy(true);
+    setAssistNote(null);
+    try {
+      const res = await fetch('/api/ai/assist', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ kind: 'care_summary', careId: active.id }),
+      });
+      const data = (await res.json()) as {
+        suggestions?: string[];
+        note?: string;
+        source?: string;
+      };
+      if (!res.ok) {
+        setAssistNote('Couldn’t summarize right now.');
+        return;
+      }
+      setSuggestions(data.suggestions ?? []);
+      setAssistNote(
+        `${data.note ?? 'Optional helper.'}${data.source === 'model' ? ' · model' : ' · local'}`,
+      );
+    } catch {
+      setAssistNote('Couldn’t reach the helper.');
+    } finally {
+      setAssistBusy(false);
+    }
+  }
+
+  function appendSuggestion(line: string) {
+    if (!active) return;
+    const next = active.notes?.trim()
+      ? `${active.notes.trim()}\n${line}`
+      : line;
+    updateCare(active.id, { notes: next });
+  }
+
   return (
     <div className="page">
       <p className="eyebrow">People</p>
@@ -69,6 +111,8 @@ export function CarePage({ store }: Props) {
             onClick={() => {
               setActiveId(person.id);
               setCloseNote('');
+              setSuggestions([]);
+              setAssistNote(null);
             }}
             style={
               person.id === active.id
@@ -149,6 +193,39 @@ export function CarePage({ store }: Props) {
             <option value="note">Note</option>
           </select>
         </div>
+
+        {state.settings.aiHelpersEnabled !== false && (
+          <div className="assist-block">
+            <button
+              className="cta secondary"
+              type="button"
+              disabled={assistBusy}
+              onClick={() => void summarizeCare()}
+            >
+              {assistBusy ? 'Summarizing…' : 'Summarize for next visit'}
+            </button>
+            <p className="field-help" style={{ marginTop: 8 }}>
+              Optional helper — private to your desk, not a church report.
+            </p>
+            {assistNote && <p className="meta">{assistNote}</p>}
+            {suggestions.length > 0 && (
+              <ul className="assist-list">
+                {suggestions.map((line) => (
+                  <li key={line}>
+                    <span>{line}</span>
+                    <button
+                      type="button"
+                      className="link-quiet"
+                      onClick={() => appendSuggestion(line)}
+                    >
+                      Add to notes
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
 
         <p className="field-help" style={{ marginBottom: 8 }}>
           Jot a line before you close this one out

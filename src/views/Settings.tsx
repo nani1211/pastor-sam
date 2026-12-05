@@ -180,6 +180,83 @@ export function SettingsPage({ store }: Props) {
         </div>
 
         <div className="field">
+          <label>Outbound webhook</label>
+          <p className="field-help" style={{ marginBottom: 10 }}>
+            Ping your own automation when you log a care follow-up or finish a task.
+            Personal desk only — not a church feed.
+          </p>
+          <input
+            id="webhook-url"
+            type="url"
+            placeholder="https://example.com/hooks/pastor-sam"
+            value={state.settings.webhookUrl ?? ''}
+            onChange={(e) => updateSettings({ webhookUrl: e.target.value })}
+          />
+          <div className="card-actions" style={{ marginTop: 10, paddingTop: 0, borderTop: 'none' }}>
+            <button
+              className="cta secondary"
+              type="button"
+              onClick={() => {
+                void fetch('/api/webhooks/test', {
+                  method: 'POST',
+                  credentials: 'same-origin',
+                  headers: { 'content-type': 'application/json' },
+                  body: JSON.stringify({
+                    webhookUrl: state.settings.webhookUrl || undefined,
+                  }),
+                })
+                  .then(async (r) => {
+                    const data = (await r.json()) as {
+                      ok?: boolean;
+                      error?: string;
+                      delivery?: { statusCode?: number | null };
+                    };
+                    if (!r.ok || !data.ok) {
+                      window.alert(
+                        data.error === 'no_webhook_url'
+                          ? 'Add a webhook URL first (or set OUTBOUND_WEBHOOK_URL).'
+                          : `Webhook test didn’t land${data.delivery?.statusCode ? ` (HTTP ${data.delivery.statusCode})` : ''}.`,
+                      );
+                      return;
+                    }
+                    window.alert('Test ping sent.');
+                  })
+                  .catch(() => window.alert('Couldn’t reach the webhook test.'));
+              }}
+            >
+              Send test ping
+            </button>
+          </div>
+        </div>
+
+        <div className="field">
+          <label>Optional AI helpers</label>
+          <p className="field-help" style={{ marginBottom: 10 }}>
+            Small sermon outline and care-note helpers. Local suggestions always work;
+            set OPENAI_API_KEY for model help. Never auto-writes your desk.
+          </p>
+          <div className="card-actions" style={{ marginTop: 0, paddingTop: 0, borderTop: 'none' }}>
+            <button
+              className="cta"
+              type="button"
+              onClick={() => updateSettings({ aiHelpersEnabled: true })}
+            >
+              Show helpers
+            </button>
+            <button
+              className="cta secondary"
+              type="button"
+              onClick={() => updateSettings({ aiHelpersEnabled: false })}
+            >
+              Hide helpers
+            </button>
+          </div>
+          <p className="meta" style={{ marginTop: 8 }}>
+            {state.settings.aiHelpersEnabled !== false ? 'Helpers on' : 'Helpers hidden'}
+          </p>
+        </div>
+
+        <div className="field">
           <label>Nudges</label>
           <p className="field-help" style={{ marginBottom: 10 }}>
             A quiet alert when someone is due a call or a task is sitting there.

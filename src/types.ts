@@ -19,6 +19,10 @@ export interface Settings {
   morningDigestHour: number;
   /** Optional address for mailto / webhook digests */
   digestEmail: string;
+  /** Optional personal outbound webhook for care/task events */
+  webhookUrl: string;
+  /** Show optional AI helper buttons (still works with local suggestions) */
+  aiHelpersEnabled: boolean;
 }
 
 export interface Sermon {

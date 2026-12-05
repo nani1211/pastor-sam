@@ -8,6 +8,10 @@ import {
   seedDemoEvents,
   type MetricEvent,
 } from '../../../src/lib/metrics';
+import {
+  dispatchOutboundWebhook,
+  shouldWebhookEvent,
+} from '../../../src/lib/webhooks';
 import type { AppState } from '../../../src/types';
 
 export const dynamic = 'force-dynamic';
@@ -131,8 +135,20 @@ export async function POST(request: Request) {
     ],
   );
 
+  let webhook = null;
+  if (shouldWebhookEvent(eventType)) {
+    const desk = await loadState(identity.sub);
+    webhook = await dispatchOutboundWebhook({
+      ownerSub: identity.sub,
+      eventType,
+      refId: body.refId ?? null,
+      meta: body.meta ?? {},
+      webhookUrl: desk.settings.webhookUrl,
+    });
+  }
+
   return Response.json(
-    { ok: true, event: parseEventRow(rows[0]) },
+    { ok: true, event: parseEventRow(rows[0]), webhook },
     { headers: { 'cache-control': 'private, no-store' } },
   );
 }

@@ -11,6 +11,8 @@ export const SAMPLE_STATE: AppState = {
     digestsEnabled: true,
     morningDigestHour: 6,
     digestEmail: '',
+    webhookUrl: '',
+    aiHelpersEnabled: true,
   },
   sermons: [
     {
