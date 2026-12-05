@@ -10,7 +10,7 @@ export function SettingsPage({ store }: Props) {
     'default',
   );
   const [installHint, setInstallHint] = useState(
-    'On iPhone: Share → Add to Home Screen. On Android Chrome: menu → Install app / Add to Home screen.',
+    'iPhone: tap Share, then Add to Home Screen. Android: browser menu → Install app.',
   );
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export function SettingsPage({ store }: Props) {
   useEffect(() => {
     const handler = (e: Event) => {
       e.preventDefault();
-      setInstallHint('Install is ready — use your browser’s Install / Add to Home Screen prompt.');
+      setInstallHint('Your browser is ready — use Install / Add to Home Screen when it asks.');
     };
     window.addEventListener('beforeinstallprompt', handler);
     return () => window.removeEventListener('beforeinstallprompt', handler);
@@ -39,15 +39,21 @@ export function SettingsPage({ store }: Props) {
 
   return (
     <div className="page">
-      <p className="eyebrow">Setup</p>
+      <p className="eyebrow">You</p>
       <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 18px' }}>
-        Profile
+        A few preferences
       </h1>
 
       <div className="settings-card list-enter">
-        <div className="profile-mark">PS</div>
+        <div className="profile-mark">
+          <img
+            src="/app-icon.jpg"
+            alt=""
+            style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 16 }}
+          />
+        </div>
         <div className="field">
-          <label htmlFor="display-name">Display name</label>
+          <label htmlFor="display-name">What to call you</label>
           <input
             id="display-name"
             value={state.settings.displayName}
@@ -55,7 +61,7 @@ export function SettingsPage({ store }: Props) {
           />
         </div>
         <div className="field">
-          <label htmlFor="church-name">Congregation</label>
+          <label htmlFor="church-name">Your congregation</label>
           <input
             id="church-name"
             value={state.settings.churchName}
@@ -63,70 +69,66 @@ export function SettingsPage({ store }: Props) {
           />
         </div>
         <div className="field">
-          <label htmlFor="weekly-focus">Weekly focus</label>
+          <label htmlFor="weekly-focus">This week’s focus</label>
           <textarea
             id="weekly-focus"
             value={state.settings.weeklyFocus}
             onChange={(e) => updateSettings({ weeklyFocus: e.target.value })}
-            placeholder="What deserves your attention this week?"
+            placeholder="One or two things that can’t wait…"
           />
         </div>
         <div className="field">
-          <label htmlFor="theme">Theme</label>
+          <label htmlFor="theme">Look</label>
           <select
             id="theme"
             value={state.settings.theme}
             onChange={(e) => updateSettings({ theme: e.target.value as ThemePreference })}
           >
-            <option value="light">Light alabaster</option>
-            <option value="warm">Warmer stone</option>
-            <option value="system">Follow system (light bias)</option>
+            <option value="light">Soft light</option>
+            <option value="warm">A bit warmer</option>
+            <option value="system">Match the phone</option>
           </select>
         </div>
 
         <div className="field">
-          <label>Daily reminders</label>
+          <label>Nudges</label>
           <p className="field-help" style={{ marginBottom: 10 }}>
-            Gentle browser alerts when care follow-ups or tasks are due today.
+            A quiet alert when someone is due a call or a task is sitting there.
             {notifState === 'granted'
-              ? ' Notifications are on.'
+              ? ' You’re set.'
               : notifState === 'denied'
-                ? ' Notifications are blocked in the browser — allow them for this site to get pings.'
+                ? ' Alerts are blocked — turn them on for this site in the browser.'
                 : notifState === 'unsupported'
-                  ? ' This browser doesn’t support notifications.'
+                  ? ' This browser won’t do alerts.'
                   : ''}
           </p>
           <div className="card-actions" style={{ marginTop: 0, paddingTop: 0, borderTop: 'none' }}>
-            <button
-              className="cta"
-              type="button"
-              onClick={() => void enableReminders()}
-            >
-              Turn on reminders
+            <button className="cta" type="button" onClick={() => void enableReminders()}>
+              Turn nudges on
             </button>
             <button
               className="cta secondary"
               type="button"
               onClick={() => updateSettings({ remindersEnabled: false })}
             >
-              Pause reminders
+              Pause them
             </button>
           </div>
           <p className="meta" style={{ marginTop: 8 }}>
-            Status: {state.settings.remindersEnabled ? 'enabled' : 'paused'}
+            {state.settings.remindersEnabled ? 'Nudges on' : 'Nudges paused'}
           </p>
         </div>
 
         <div className="field">
-          <label>Add to Home Screen</label>
+          <label>Put it on your home screen</label>
           <p className="field-help">{installHint}</p>
         </div>
 
         <button className="cta secondary" type="button" onClick={resetSample}>
-          Reset sample data
+          Start over with sample week
         </button>
         <p className="sample-note">
-          Pastor Sam keeps notes on this device only. No church CMS — a personal daily tool.
+          Everything stays on this device. It’s your desk — not the church’s website.
         </p>
       </div>
     </div>

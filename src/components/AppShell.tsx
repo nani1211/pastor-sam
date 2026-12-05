@@ -40,7 +40,7 @@ export function AppShell({ page, onNavigate, children, careDueCount = 0 }: Props
     <div className="app-shell">
       <aside className="side-nav" aria-label="Primary">
         <p className="side-brand">Pastor Sam</p>
-        <p className="eyebrow side-eyebrow">Ministry desk</p>
+        <p className="eyebrow side-eyebrow">My desk</p>
         {NAV.map((item) => {
           const active = page === item.id;
           return (

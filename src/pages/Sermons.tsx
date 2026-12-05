@@ -18,23 +18,23 @@ export function SermonsPage({ store }: Props) {
   if (!active) {
     return (
       <div className="page">
-        <p className="eyebrow">Sermon prep</p>
+        <p className="eyebrow">Sunday</p>
         <h1 className="brand" style={{ fontSize: '2rem', color: 'var(--ink)' }}>
-          Outline & draft
+          The message
         </h1>
-        <p className="empty">No sermons yet.</p>
+        <p className="empty">Nothing cooking yet.</p>
       </div>
     );
   }
 
   return (
     <div className="page">
-      <p className="eyebrow">Sermon prep</p>
+      <p className="eyebrow">Sunday</p>
       <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 8px' }}>
-        Outline & draft
+        The message
       </h1>
       <p className="meta" style={{ marginBottom: 18 }}>
-        Scripture, outline, and draft sections for the message you’re shaping.
+        Texts, outline, and the parts you’ve already written.
       </p>
 
       <div className="row-list list-enter" style={{ marginBottom: 20 }}>
@@ -100,7 +100,7 @@ export function SermonsPage({ store }: Props) {
 
         {active.draftSections.length > 0 && (
           <>
-            <h3 style={{ marginTop: 18, marginBottom: 0, fontSize: '1.05rem' }}>Draft sections</h3>
+            <h3 style={{ marginTop: 18, marginBottom: 0, fontSize: '1.05rem' }}>Draft so far</h3>
             {active.draftSections.map((section) => (
               <div className="draft-block" key={section.heading}>
                 <strong>{section.heading}</strong>
@@ -112,7 +112,7 @@ export function SermonsPage({ store }: Props) {
 
         {active.draftSections.length === 0 && (
           <p className="empty" style={{ marginTop: 16 }}>
-            Still in outline — draft sections appear once writing begins.
+            Still collecting the bones. Writing comes next.
           </p>
         )}
 
@@ -125,7 +125,7 @@ export function SermonsPage({ store }: Props) {
               })
             }
           >
-            {active.status === 'draft' ? 'Mark ready' : 'Continue drafting'}
+            {active.status === 'draft' ? 'Ready for Sunday' : 'Keep drafting'}
           </button>
         </div>
       </article>

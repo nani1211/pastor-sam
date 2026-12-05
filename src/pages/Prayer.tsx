@@ -19,18 +19,22 @@ export function PrayerPage({ store }: Props) {
 
   return (
     <div className="page">
-      <p className="eyebrow">Prayer & reading</p>
-      <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 16px' }}>
-        Habits of attention
+      <p className="eyebrow">Quiet time</p>
+      <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 14px' }}>
+        Read a little. Pray a little.
       </h1>
+
+      <div className="mood-frame list-enter">
+        <img src="/reading-table.jpg" alt="" />
+      </div>
 
       <div className="habit-hero list-enter">
         <div>
           <p className="streak-num">{state.reading.streak}</p>
-          <p className="streak-label">day streak · {state.reading.name}</p>
+          <p className="streak-label">mornings in a row · {state.reading.name}</p>
         </div>
         <div style={{ textAlign: 'right' }}>
-          <p style={{ margin: 0, fontSize: '0.85rem', opacity: 0.75 }}>Longest</p>
+          <p style={{ margin: 0, fontSize: '0.85rem', opacity: 0.75 }}>Best stretch</p>
           <p
             className="tabular"
             style={{ margin: '4px 0 0', fontFamily: 'var(--font-display)', fontSize: '1.8rem' }}
@@ -42,7 +46,7 @@ export function PrayerPage({ store }: Props) {
 
       <section className="section" style={{ marginTop: 22 }}>
         <div className="section-head">
-          <h2>Today’s reading</h2>
+          <h2>For today</h2>
           <span className="tabular">Day {nextReading?.day}</span>
         </div>
         {nextReading && (
@@ -54,7 +58,7 @@ export function PrayerPage({ store }: Props) {
             <span>
               <p className="row-title">{nextReading.passage}</p>
               <p className="row-sub">
-                {nextReading.completed ? 'Completed' : 'Tap when you’ve finished'}
+                {nextReading.completed ? 'You finished this one' : 'Tap when you’re done'}
               </p>
             </span>
             <span className="badge read">read</span>
@@ -80,7 +84,7 @@ export function PrayerPage({ store }: Props) {
 
       <section className="section">
         <div className="section-head">
-          <h2>Prayer list</h2>
+          <h2>On your heart</h2>
           <span className="tabular">{openPrayers.length} open</span>
         </div>
 
@@ -88,7 +92,7 @@ export function PrayerPage({ store }: Props) {
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Add someone or something to pray for…"
+            placeholder="A name, a need…"
             aria-label="New prayer"
           />
           <button className="cta" type="submit">
@@ -111,7 +115,7 @@ export function PrayerPage({ store }: Props) {
         {answered.length > 0 && (
           <>
             <h3 style={{ marginTop: 22, fontSize: '1rem', color: 'var(--ink-muted)' }}>
-              Answered
+              Thankful for these
             </h3>
             <div className="row-list">
               {answered.map((prayer) => (

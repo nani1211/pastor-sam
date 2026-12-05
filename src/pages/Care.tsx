@@ -28,11 +28,11 @@ export function CarePage({ store }: Props) {
   if (!active) {
     return (
       <div className="page">
-        <p className="eyebrow">Pastoral care</p>
+        <p className="eyebrow">People</p>
         <h1 className="brand" style={{ fontSize: '2rem', color: 'var(--ink)' }}>
-          People & follow-ups
+          Who you’re walking with
         </h1>
-        <p className="empty">No care notes yet.</p>
+        <p className="empty">Nobody on the list yet.</p>
       </div>
     );
   }
@@ -41,17 +41,19 @@ export function CarePage({ store }: Props) {
 
   return (
     <div className="page">
-      <p className="eyebrow">Pastoral care</p>
+      <p className="eyebrow">People</p>
       <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 8px' }}>
-        People & follow-ups
+        Who you’re walking with
       </h1>
       <p className="meta" style={{ marginBottom: 14 }}>
-        Gentle reminders for visits, calls, and prayer — your personal list, not a church database.
+        Just your list — who to call, visit, or hold in prayer.
       </p>
 
       <div className="status-strip">
-        <span className="status-pill tabular">{dueCount} awaiting follow-up</span>
-        <span className="status-pill meta tabular">{people.length} in care</span>
+        <span className="status-pill tabular">
+          {dueCount === 1 ? '1 due today' : `${dueCount} due today`}
+        </span>
+        <span className="status-pill meta tabular">{people.length} total</span>
       </div>
 
       <div className="row-list list-enter" style={{ marginBottom: 18 }}>
@@ -75,8 +77,8 @@ export function CarePage({ store }: Props) {
             <span>
               <p className="row-title">{person.name}</p>
               <p className="row-sub">
-                Follow up {formatHumanDate(person.nextFollowUp)}
-                {person.priority === 'high' ? ' · Needs attention' : ''}
+                Next: {formatHumanDate(person.nextFollowUp)}
+                {person.priority === 'high' ? ' · Don’t put this off' : ''}
               </p>
               {person.phone && (
                 <p className="row-sub tabular">{formatPhoneDisplay(person.phone)}</p>
@@ -104,7 +106,7 @@ export function CarePage({ store }: Props) {
           </p>
         )}
         <p className="meta">
-          Last contact {formatHumanDate(active.lastContact)} · next{' '}
+          Last talked {formatHumanDate(active.lastContact)} · next{' '}
           {formatHumanDate(active.nextFollowUp)}
         </p>
 
@@ -120,17 +122,17 @@ export function CarePage({ store }: Props) {
         </div>
 
         <div className="field">
-          <label htmlFor="care-notes">Care notes</label>
+          <label htmlFor="care-notes">What you remember</label>
           <textarea
             id="care-notes"
             value={active.notes}
             onChange={(e) => updateCare(active.id, { notes: e.target.value })}
-            placeholder="e.g., Left a voicemail, visiting Tuesday afternoon…"
+            placeholder="Something they said… a meal to bring… a verse that helped…"
           />
         </div>
 
         <div className="field">
-          <label htmlFor="care-kind">Follow-up type</label>
+          <label htmlFor="care-kind">Kind of follow-up</label>
           <select
             id="care-kind"
             value={active.kind}
@@ -144,21 +146,21 @@ export function CarePage({ store }: Props) {
         </div>
 
         <p className="field-help" style={{ marginBottom: 8 }}>
-          Add a quick note to close this follow-up
+          Jot a line before you close this one out
         </p>
         <div className="field">
           <input
-            aria-label="Note required to close"
+            aria-label="Note to close"
             value={closeNote}
             onChange={(e) => setCloseNote(e.target.value)}
-            placeholder="e.g., Left voicemail, booked for Friday at 3 PM…"
+            placeholder="Left a voicemail. Checking again Friday."
           />
         </div>
 
         <div className="card-actions">
           {active.phone && (
             <a className="cta" href={telHref(active.phone)}>
-              Call now
+              Call
             </a>
           )}
           <button
@@ -170,7 +172,7 @@ export function CarePage({ store }: Props) {
               })
             }
           >
-            Mark contacted
+            I reached out
           </button>
           <button
             className={`cta secondary${canClose ? '' : ' is-disabled'}`}
@@ -185,7 +187,7 @@ export function CarePage({ store }: Props) {
               setCloseNote('');
             }}
           >
-            Close request
+            Done for now
           </button>
         </div>
       </article>
