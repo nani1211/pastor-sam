@@ -120,6 +120,63 @@ export function SettingsPage({ store }: Props) {
         </div>
 
         <div className="field">
+          <label>Morning brief</label>
+          <p className="field-help" style={{ marginBottom: 10 }}>
+            A personal digest of overdue care, today’s focus, and what’s due — on Home,
+            with an optional email draft. Not a church-wide mailing.
+          </p>
+          <div className="card-actions" style={{ marginTop: 0, paddingTop: 0, borderTop: 'none' }}>
+            <button
+              className="cta"
+              type="button"
+              onClick={() => updateSettings({ digestsEnabled: true })}
+            >
+              Show the brief
+            </button>
+            <button
+              className="cta secondary"
+              type="button"
+              onClick={() => updateSettings({ digestsEnabled: false })}
+            >
+              Hide it
+            </button>
+          </div>
+          <div className="field" style={{ marginTop: 14, marginBottom: 0 }}>
+            <label htmlFor="digest-hour">Preferred morning hour</label>
+            <select
+              id="digest-hour"
+              value={state.settings.morningDigestHour ?? 6}
+              onChange={(e) =>
+                updateSettings({ morningDigestHour: Number(e.target.value) })
+              }
+            >
+              {Array.from({ length: 12 }, (_, i) => i + 5).map((h) => (
+                <option key={h} value={h}>
+                  {h > 12 ? `${h - 12} PM` : h === 12 ? '12 PM' : `${h} AM`}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field" style={{ marginTop: 14, marginBottom: 0 }}>
+            <label htmlFor="digest-email">Email for drafts (optional)</label>
+            <input
+              id="digest-email"
+              type="email"
+              placeholder="you@example.com"
+              value={state.settings.digestEmail ?? ''}
+              onChange={(e) => updateSettings({ digestEmail: e.target.value })}
+            />
+            <p className="field-help" style={{ marginTop: 8 }}>
+              Opens your mail app with the brief filled in. Set DIGEST_WEBHOOK_URL on the
+              server later if you want automatic delivery.
+            </p>
+          </div>
+          <p className="meta" style={{ marginTop: 8 }}>
+            {state.settings.digestsEnabled !== false ? 'Brief on' : 'Brief hidden'}
+          </p>
+        </div>
+
+        <div className="field">
           <label>Nudges</label>
           <p className="field-help" style={{ marginBottom: 10 }}>
             A quiet alert when someone is due a call or a task is sitting there.

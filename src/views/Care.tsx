@@ -1,7 +1,7 @@
 import { Phone } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { StoreApi } from '../hooks/useStore';
-import { formatHumanDate } from '../lib/dates';
+import { appDayIso, formatHumanDate } from '../lib/dates';
 import { formatPhoneDisplay, telHref } from '../lib/phone';
 import type { CarePerson } from '../types';
 
@@ -23,7 +23,7 @@ export function CarePage({ store }: Props) {
     [state.care],
   );
   const active = people.find((p) => p.id === activeId) ?? people[0];
-  const dueCount = people.filter((p) => p.nextFollowUp <= '2026-12-05').length;
+  const dueCount = people.filter((p) => p.nextFollowUp <= appDayIso()).length;
 
   if (!active) {
     return (

@@ -8,6 +8,9 @@ export const SAMPLE_STATE: AppState = {
     churchName: 'Grace Fellowship',
     weeklyFocus: 'Finish Sunday’s hope sermon. Call Elena after her surgery.',
     remindersEnabled: true,
+    digestsEnabled: true,
+    morningDigestHour: 6,
+    digestEmail: '',
   },
   sermons: [
     {
@@ -88,9 +91,9 @@ export const SAMPLE_STATE: AppState = {
       phone: '847-555-0166',
       situation: 'Grieving the loss of her sister; lives alone.',
       lastContact: '2026-12-01',
-      nextFollowUp: '2026-12-06',
+      nextFollowUp: '2026-12-03',
       kind: 'prayer',
-      notes: 'Prefers quiet check-ins. Psalm 34 has been comforting.',
+      notes: 'Prefers quiet check-ins. Psalm 34 has been comforting. Follow-up slipped two days — gentle check-in.',
       priority: 'high',
     },
     {

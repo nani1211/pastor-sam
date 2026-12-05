@@ -54,3 +54,8 @@ export function dueLabel(dueDate: string) {
   if (isSameDay(d, APP_TODAY)) return 'Due today';
   return format(d, 'MMM d');
 }
+
+/** ISO calendar day for the demo “today” (and live today when used without override). */
+export function appDayIso(from: Date = APP_TODAY) {
+  return format(from, 'yyyy-MM-dd');
+}

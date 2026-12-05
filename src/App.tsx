@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AppShell, type PageId } from './components/AppShell';
 import { useReminders } from './hooks/useReminders';
 import { useStore } from './hooks/useStore';
+import { appDayIso } from './lib/dates';
 import { CalendarPage } from './views/Calendar';
 import { CarePage } from './views/Care';
 import { PrayerPage } from './views/Prayer';
@@ -19,10 +20,10 @@ function resolveTheme(theme: string) {
 export default function App() {
   const store = useStore();
   const [page, setPage] = useState<PageId>('today');
-  const careDueCount = useMemo(
-    () => store.state.care.filter((c) => c.nextFollowUp <= '2026-12-05').length,
-    [store.state.care],
-  );
+  const careDueCount = useMemo(() => {
+    const day = appDayIso();
+    return store.state.care.filter((c) => c.nextFollowUp <= day).length;
+  }, [store.state.care]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = resolveTheme(store.state.settings.theme);

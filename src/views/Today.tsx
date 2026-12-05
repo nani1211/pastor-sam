@@ -1,7 +1,9 @@
 import { format } from 'date-fns';
-import { BookOpen, CheckCircle2, Flame, Heart, Phone } from 'lucide-react';
+import { BookOpen, CheckCircle2, Flame, Heart, Mail, Phone } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import type { PageId } from '../components/AppShell';
 import type { StoreApi } from '../hooks/useStore';
+import { buildMorningDigest, mailtoForDigest } from '../lib/digest';
 import { APP_TODAY, formatTime, isAppToday } from '../lib/dates';
 import { formatPhoneDisplay, telHref } from '../lib/phone';
 
@@ -12,13 +14,57 @@ type Props = {
 
 export function TodayPage({ store, onNavigate }: Props) {
   const { state } = store;
+  const digest = useMemo(() => buildMorningDigest(state), [state]);
+  const [digestSaved, setDigestSaved] = useState(false);
+  const [emailHint, setEmailHint] = useState<string | null>(null);
+
   const todayEvents = state.events
     .filter((e) => isAppToday(e.start))
     .sort((a, b) => a.start.localeCompare(b.start));
-  const careDue = state.care
-    .filter((c) => c.nextFollowUp <= '2026-12-05')
-    .sort((a, b) => a.nextFollowUp.localeCompare(b.nextFollowUp));
+  const careDue = [...digest.overdueCare, ...digest.dueTodayCare];
   const openTasks = state.tasks.filter((t) => !t.done);
+  const digestsOn = state.settings.digestsEnabled !== false;
+
+  useEffect(() => {
+    if (!digestsOn) return;
+    let cancelled = false;
+    void fetch('/api/digest', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ channel: 'in_app' }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.ok) setDigestSaved(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [digestsOn, digest.date]);
+
+  async function emailDigest() {
+    const preferred =
+      state.settings.digestEmail?.trim() ||
+      emailHint ||
+      undefined;
+    try {
+      const res = await fetch('/api/digest', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ channel: 'email', markEmailed: true }),
+      });
+      const data = (await res.json()) as { mailtoHint?: string | null; ok?: boolean };
+      if (data.mailtoHint) setEmailHint(data.mailtoHint);
+      const to = preferred || data.mailtoHint || '';
+      window.location.href = mailtoForDigest(digest, to);
+      setDigestSaved(true);
+    } catch {
+      window.location.href = mailtoForDigest(digest, preferred);
+    }
+  }
 
   return (
     <div className="page">
@@ -37,6 +83,102 @@ export function TodayPage({ store, onNavigate }: Props) {
         </span>
         <span className="status-pill calm tabular">{state.reading.streak} days reading</span>
       </div>
+
+      {digestsOn && (
+        <section className="section">
+          <div className="digest-plane list-enter">
+            <div className="digest-head">
+              <div>
+                <p className="focus-label">Morning brief</p>
+                <p className="digest-summary">{digest.summary}</p>
+              </div>
+              <button
+                className="cta secondary digest-mail"
+                type="button"
+                onClick={() => void emailDigest()}
+              >
+                <Mail size={15} strokeWidth={1.75} aria-hidden />
+                Email draft
+              </button>
+            </div>
+
+            <p className="digest-focus">
+              <span className="digest-focus-label">Today’s focus</span>
+              {digest.focus}
+            </p>
+
+            {(digest.overdueCare.length > 0 || digest.dueTodayCare.length > 0) && (
+              <div className="digest-block">
+                <p className="digest-block-title">Care follow-ups</p>
+                <ul className="digest-list">
+                  {digest.overdueCare.map((person) => (
+                    <li key={person.id}>
+                      <button
+                        type="button"
+                        className="digest-link"
+                        onClick={() => onNavigate('care')}
+                      >
+                        <strong>{person.name}</strong>
+                        <span>
+                          {person.kind}
+                          {person.overdueDays > 0
+                            ? ` · ${person.overdueDays === 1 ? '1 day overdue' : `${person.overdueDays} days overdue`}`
+                            : ''}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                  {digest.dueTodayCare.map((person) => (
+                    <li key={person.id}>
+                      <button
+                        type="button"
+                        className="digest-link"
+                        onClick={() => onNavigate('care')}
+                      >
+                        <strong>{person.name}</strong>
+                        <span>{person.kind} · due today</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {digest.dueTasks.length > 0 && (
+              <div className="digest-block">
+                <p className="digest-block-title">Due on the desk</p>
+                <ul className="digest-list">
+                  {digest.dueTasks.slice(0, 4).map((task) => (
+                    <li key={task.id}>
+                      <button
+                        type="button"
+                        className="digest-link"
+                        onClick={() => onNavigate('tasks')}
+                      >
+                        <strong>{task.title}</strong>
+                        <span>{task.dueDate === digest.date ? 'due today' : task.dueDate}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {digest.reading && (
+              <p className="digest-reading">
+                Reading · {digest.reading.passage}
+                <span className="tabular"> · {digest.reading.streak} day streak</span>
+              </p>
+            )}
+
+            <p className="meta digest-foot">
+              {digestSaved
+                ? 'Brief saved to your desk for today.'
+                : `Ready around ${formatHour(state.settings.morningDigestHour)} — stays personal to you.`}
+            </p>
+          </div>
+        </section>
+      )}
 
       <section className="section">
         <div className="focus-plane">
@@ -106,7 +248,6 @@ export function TodayPage({ store, onNavigate }: Props) {
                     </button>
                   </p>
                 )}
-                <p className="row-body">{person.notes}</p>
               </span>
             </div>
           ))}
@@ -152,4 +293,11 @@ export function TodayPage({ store, onNavigate }: Props) {
       <p className="sample-note">Demo week · Dec 5, 2026 · stays on this phone/browser.</p>
     </div>
   );
+}
+
+function formatHour(hour: number | undefined) {
+  const h = typeof hour === 'number' && hour >= 0 && hour <= 23 ? hour : 6;
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  const twelve = h % 12 === 0 ? 12 : h % 12;
+  return `${twelve} ${suffix}`;
 }

@@ -13,6 +13,12 @@ export interface Settings {
   weeklyFocus: string;
   /** Browser notifications for due care/tasks */
   remindersEnabled: boolean;
+  /** Show and persist the morning care brief */
+  digestsEnabled: boolean;
+  /** Preferred hour (0–23) for the morning brief — used for copy and future delivery */
+  morningDigestHour: number;
+  /** Optional address for mailto / webhook digests */
+  digestEmail: string;
 }
 
 export interface Sermon {

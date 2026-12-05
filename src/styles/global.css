@@ -387,6 +387,128 @@ h3,
   color: var(--ink);
 }
 
+.digest-plane {
+  padding: 22px 22px 18px;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--accent) 8%, var(--card)) 0%, var(--card) 55%);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+}
+
+.digest-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.digest-summary {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.digest-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+}
+
+.digest-focus {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.digest-focus-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  font-weight: 600;
+  font-family: var(--font-ui);
+}
+
+.digest-block {
+  margin-bottom: 14px;
+}
+
+.digest-block-title {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.digest-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.digest-link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  font: inherit;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+}
+
+.digest-link:last-child {
+  border-bottom: none;
+}
+
+.digest-link strong {
+  font-weight: 600;
+}
+
+.digest-link span {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.digest-reading {
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+
+.digest-foot {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .digest-head {
+    flex-direction: column;
+  }
+}
+
 .row-list {
   display: flex;
   flex-direction: column;

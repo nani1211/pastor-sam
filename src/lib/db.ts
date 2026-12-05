@@ -19,17 +19,27 @@ export async function sql<T = Record<string, unknown>>(
     local = undefined;
     throw error;
   });
-  return (await (await local).query<T>(text, params)).rows;
+  const db = await local;
+  await runMigrationFiles(db);
+  return (await db.query<T>(text, params)).rows;
 }
 
 async function startLocal(): Promise<PGlite> {
   const db = new PGlite();
+  await runMigrationFiles(db);
+  return db;
+}
+
+const applied = new Set<string>();
+
+async function runMigrationFiles(db: PGlite): Promise<void> {
   const dir = join(process.cwd(), 'migrations');
   const files = (await readdir(dir).catch(() => []))
     .filter((f) => f.endsWith('.sql'))
     .sort();
   for (const file of files) {
+    if (applied.has(file)) continue;
     await db.exec(await readFile(join(dir, file), 'utf8'));
+    applied.add(file);
   }
-  return db;
 }
