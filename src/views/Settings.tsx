@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PersonalRhythm } from '../components/PersonalRhythm';
 import type { StoreApi, SyncStatus } from '../hooks/useStore';
 import type { ThemePreference } from '../types';
 
@@ -119,7 +120,9 @@ export function SettingsPage({ store }: Props) {
           </button>
         </div>
 
-        <div className="field">
+        <PersonalRhythm state={state} />
+
+        <div className="field" style={{ marginTop: 22 }}>
           <label>Morning brief</label>
           <p className="field-help" style={{ marginBottom: 10 }}>
             A personal digest of overdue care, today’s focus, and what’s due — on Home,

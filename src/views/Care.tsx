@@ -1,9 +1,14 @@
 import { Phone } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { StoreApi } from '../hooks/useStore';
+import { addDays, parseISO, format } from 'date-fns';
 import { appDayIso, formatHumanDate } from '../lib/dates';
 import { formatPhoneDisplay, telHref } from '../lib/phone';
 import type { CarePerson } from '../types';
+
+function shiftDays(isoDay: string, days: number) {
+  return format(addDays(parseISO(isoDay), days), 'yyyy-MM-dd');
+}
 
 type Props = { store: StoreApi };
 
@@ -165,12 +170,13 @@ export function CarePage({ store }: Props) {
           )}
           <button
             className="cta secondary"
-            onClick={() =>
+            onClick={() => {
+              const today = appDayIso();
               updateCare(active.id, {
-                lastContact: '2026-12-05',
-                nextFollowUp: '2026-12-12',
-              })
-            }
+                lastContact: today,
+                nextFollowUp: shiftDays(today, 7),
+              });
+            }}
           >
             I reached out
           </button>
@@ -179,10 +185,11 @@ export function CarePage({ store }: Props) {
             disabled={!canClose}
             onClick={() => {
               if (!canClose) return;
+              const today = appDayIso();
               updateCare(active.id, {
                 notes: `${active.notes}${active.notes ? '\n' : ''}${closeNote.trim()}`,
-                lastContact: '2026-12-05',
-                nextFollowUp: '2026-12-19',
+                lastContact: today,
+                nextFollowUp: shiftDays(today, 14),
               });
               setCloseNote('');
             }}

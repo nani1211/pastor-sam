@@ -2,9 +2,11 @@ import { format } from 'date-fns';
 import { BookOpen, CheckCircle2, Flame, Heart, Mail, Phone } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { PageId } from '../components/AppShell';
+import { PersonalRhythm } from '../components/PersonalRhythm';
 import type { StoreApi } from '../hooks/useStore';
 import { buildMorningDigest, mailtoForDigest } from '../lib/digest';
 import { APP_TODAY, formatTime, isAppToday } from '../lib/dates';
+import { logMetric } from '../lib/metrics';
 import { formatPhoneDisplay, telHref } from '../lib/phone';
 
 type Props = {
@@ -36,7 +38,10 @@ export function TodayPage({ store, onNavigate }: Props) {
     })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (!cancelled && data?.ok) setDigestSaved(true);
+        if (!cancelled && data?.ok) {
+          setDigestSaved(true);
+          logMetric('digest_saved', digest.date, { channel: 'in_app' });
+        }
       })
       .catch(() => undefined);
     return () => {
@@ -179,6 +184,10 @@ export function TodayPage({ store, onNavigate }: Props) {
           </div>
         </section>
       )}
+
+      <section className="section">
+        <PersonalRhythm state={state} compact />
+      </section>
 
       <section className="section">
         <div className="focus-plane">

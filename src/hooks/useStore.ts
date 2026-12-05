@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SAMPLE_STATE } from '../data/sample';
+import { appDayIso } from '../lib/dates';
+import { logMetric } from '../lib/metrics';
 import type {
   AppState,
   CarePerson,
@@ -151,32 +153,67 @@ export function useStore() {
   }, []);
 
   const updateSermon = useCallback((id: string, patch: Partial<Sermon>) => {
-    setState((s) => ({
-      ...s,
-      sermons: s.sermons.map((sermon) =>
-        sermon.id === id
-          ? { ...sermon, ...patch, updatedAt: new Date().toISOString() }
-          : sermon,
-      ),
-    }));
+    setState((s) => {
+      const current = s.sermons.find((sermon) => sermon.id === id);
+      if (
+        current &&
+        (patch.status !== undefined ||
+          patch.draftSections !== undefined ||
+          patch.outline !== undefined)
+      ) {
+        logMetric('sermon_edit', id, {
+          status: patch.status ?? current.status,
+          title: current.title,
+        });
+      }
+      return {
+        ...s,
+        sermons: s.sermons.map((sermon) =>
+          sermon.id === id
+            ? { ...sermon, ...patch, updatedAt: new Date().toISOString() }
+            : sermon,
+        ),
+      };
+    });
   }, []);
 
   const updateCare = useCallback((id: string, patch: Partial<CarePerson>) => {
-    setState((s) => ({
-      ...s,
-      care: s.care.map((person) =>
-        person.id === id ? { ...person, ...patch } : person,
-      ),
-    }));
+    setState((s) => {
+      const current = s.care.find((person) => person.id === id);
+      if (
+        current &&
+        (patch.nextFollowUp !== undefined || patch.lastContact !== undefined)
+      ) {
+        logMetric('care_followup', id, {
+          name: current.name,
+          kind: patch.kind ?? current.kind,
+          nextFollowUp: patch.nextFollowUp ?? current.nextFollowUp,
+        });
+      }
+      return {
+        ...s,
+        care: s.care.map((person) =>
+          person.id === id ? { ...person, ...patch } : person,
+        ),
+      };
+    });
   }, []);
 
   const togglePrayer = useCallback((id: string) => {
-    setState((s) => ({
-      ...s,
-      prayers: s.prayers.map((p) =>
-        p.id === id ? { ...p, answered: !p.answered } : p,
-      ),
-    }));
+    setState((s) => {
+      const current = s.prayers.find((p) => p.id === id);
+      if (current) {
+        logMetric(current.answered ? 'prayer_opened' : 'prayer_answered', id, {
+          title: current.title,
+        });
+      }
+      return {
+        ...s,
+        prayers: s.prayers.map((p) =>
+          p.id === id ? { ...p, answered: !p.answered } : p,
+        ),
+      };
+    });
   }, []);
 
   const addPrayer = useCallback((item: Omit<PrayerItem, 'id' | 'createdAt' | 'answered'>) => {
@@ -184,7 +221,7 @@ export function useStore() {
       ...item,
       id: `p-${Date.now()}`,
       answered: false,
-      createdAt: new Date().toISOString().slice(0, 10),
+      createdAt: appDayIso(),
     };
     setState((s) => ({ ...s, prayers: [next, ...s.prayers] }));
   }, []);
@@ -197,8 +234,12 @@ export function useStore() {
       const completedCount = days.filter((d) => d.completed).length;
       const prevCompleted = s.reading.days.filter((d) => d.completed).length;
       let streak = s.reading.streak;
-      if (completedCount > prevCompleted) streak += 1;
-      else if (completedCount < prevCompleted) streak = Math.max(0, streak - 1);
+      if (completedCount > prevCompleted) {
+        streak += 1;
+        logMetric('reading_day', `day-${day}`, { day });
+      } else if (completedCount < prevCompleted) {
+        streak = Math.max(0, streak - 1);
+      }
       return {
         ...s,
         reading: {
@@ -212,10 +253,19 @@ export function useStore() {
   }, []);
 
   const toggleTask = useCallback((id: string) => {
-    setState((s) => ({
-      ...s,
-      tasks: s.tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
-    }));
+    setState((s) => {
+      const current = s.tasks.find((t) => t.id === id);
+      if (current) {
+        logMetric(current.done ? 'task_reopened' : 'task_done', id, {
+          title: current.title,
+          area: current.area,
+        });
+      }
+      return {
+        ...s,
+        tasks: s.tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
+      };
+    });
   }, []);
 
   const addTask = useCallback((task: Omit<Task, 'id' | 'done'>) => {
