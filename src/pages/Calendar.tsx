@@ -20,12 +20,12 @@ export function CalendarPage({ store }: Props) {
 
   return (
     <div className="page">
-      <p className="eyebrow">Calendar</p>
+      <p className="eyebrow">Week</p>
       <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 8px' }}>
-        This week
+        What’s on
       </h1>
       <p className="meta" style={{ marginBottom: 18 }}>
-        Services, meetings, study blocks, and care visits.
+        Services, meetings, study time, visits.
       </p>
 
       <div className="week-strip list-enter">
@@ -51,13 +51,13 @@ export function CalendarPage({ store }: Props) {
 
       <div className="section-head">
         <h2>{format(selected, 'EEEE, MMM d')}</h2>
-        <span className="tabular">{events.length} planned</span>
+        <span className="tabular">
+          {events.length === 0 ? 'Free' : `${events.length} things`}
+        </span>
       </div>
 
       <div className="row-list list-enter">
-        {events.length === 0 && (
-          <p className="empty">Nothing scheduled for this day.</p>
-        )}
+        {events.length === 0 && <p className="empty">Nothing planned this day.</p>}
         {events.map((event) => (
           <div key={event.id} className="panel">
             <div className="section-head" style={{ marginBottom: 6 }}>

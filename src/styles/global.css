@@ -45,8 +45,8 @@
   --radius: 16px;
   --radius-sm: 12px;
   --nav-h: 72px;
-  --font-display: 'Fraunces', 'Times New Roman', serif;
-  --font-ui: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', 'Palatino Linotype', serif;
+  --font-ui: 'Karla', 'Gill Sans', sans-serif;
   --ease: 150ms ease;
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
@@ -206,16 +206,23 @@ h3,
 .list-enter > *:nth-child(7) { animation-delay: 210ms; }
 .list-enter > *:nth-child(8) { animation-delay: 240ms; }
 
-/* Hero — full-bleed warm navy plane */
+/* Hero — full-bleed photo with ink wash */
 .hero {
   position: relative;
   margin: -24px -20px 24px;
-  padding: 28px 24px 32px;
+  padding: 36px 24px 40px;
+  min-height: 280px;
   color: #faf8f5;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 90% 0%, rgba(255, 255, 255, 0.08), transparent 50%),
-    linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background-color: #1e293b;
+  background-image:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0.72) 55%, rgba(15, 23, 42, 0.88) 100%),
+    url('/hero-morning.jpg');
+  background-size: cover;
+  background-position: center 40%;
   isolation: isolate;
 }
 
@@ -223,16 +230,18 @@ h3,
   .hero {
     margin: 0 0 28px;
     border-radius: 20px;
-    padding: 40px 44px 44px;
+    padding: 48px 44px 44px;
+    min-height: 340px;
     border: 1px solid #0f172a;
   }
 }
 
 .brand {
-  font-size: clamp(2.35rem, 7vw, 3.2rem);
-  line-height: 0.96;
+  font-size: clamp(2.5rem, 8vw, 3.5rem);
+  line-height: 0.94;
   margin: 0 0 12px;
   color: #faf8f5;
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.25);
 }
 
 .hero-kicker {
@@ -240,19 +249,49 @@ h3,
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(250, 248, 245, 0.65);
+  color: rgba(250, 248, 245, 0.72);
   font-weight: 600;
   font-family: var(--font-ui);
 }
 
 .hero-lede {
   margin: 0;
-  max-width: 32ch;
-  font-size: 1.02rem;
-  line-height: 1.5;
-  color: rgba(250, 248, 245, 0.82);
-  font-family: var(--font-ui);
-  font-weight: 400;
+  max-width: 28ch;
+  font-size: 1.05rem;
+  line-height: 1.45;
+  color: rgba(250, 248, 245, 0.9);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-style: italic;
+}
+
+.mood-frame {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+  margin-bottom: 18px;
+  background: var(--stone);
+}
+
+.mood-frame img {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (min-width: 900px) {
+  .mood-frame img {
+    height: 200px;
+  }
+}
+
+.action-icon {
+  display: inline-flex;
+  margin-bottom: 8px;
+  color: var(--brand);
 }
 
 .section {
@@ -912,6 +951,8 @@ h3,
   font-family: var(--font-display);
   font-size: 1.5rem;
   margin-bottom: 16px;
+  overflow: hidden;
+  padding: 0;
 }
 
 .settings-fab {

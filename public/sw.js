@@ -1,6 +1,14 @@
 /* Minimal offline shell for Pastor Sam PWA */
 const CACHE = 'pastor-sam-v2';
-const PRECACHE = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg'];
+const PRECACHE = [
+  '/',
+  '/index.html',
+  '/manifest.webmanifest',
+  '/favicon.svg',
+  '/app-icon.jpg',
+  '/hero-morning.jpg',
+  '/reading-table.jpg',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

@@ -38,31 +38,33 @@ export function TasksPage({ store }: Props) {
 
   return (
     <div className="page">
-      <p className="eyebrow">Tasks</p>
+      <p className="eyebrow">To-do</p>
       <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 8px' }}>
-        Ministry to-dos
+        Odds and ends
       </h1>
       <p className="meta" style={{ marginBottom: 14 }}>
-        Personal priorities with due dates — keep the list short.
+        The small stuff that still needs doing.
       </p>
 
       <div className="status-strip">
-        <span className="status-pill tabular">{open.length} awaiting follow-up</span>
+        <span className="status-pill tabular">
+          {open.length === 1 ? '1 left' : `${open.length} left`}
+        </span>
         <span className="status-pill calm tabular">{done.length} done</span>
       </div>
 
       <form onSubmit={onAdd} className="panel" style={{ marginBottom: 18 }}>
         <div className="field">
-          <label htmlFor="task-title">New task</label>
+          <label htmlFor="task-title">Add one</label>
           <input
             id="task-title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="What needs attention?"
+            placeholder="What’s nagging you?"
           />
         </div>
         <div className="field">
-          <label htmlFor="task-priority">Priority</label>
+          <label htmlFor="task-priority">How urgent</label>
           <select
             id="task-priority"
             value={priority}
@@ -74,12 +76,12 @@ export function TasksPage({ store }: Props) {
           </select>
         </div>
         <button className="cta" type="submit">
-          Add task
+          Add it
         </button>
       </form>
 
       <div className="section-head">
-        <h2>Open</h2>
+        <h2>Still open</h2>
         <span className="tabular">{open.length}</span>
       </div>
       <div className="row-list list-enter">
@@ -95,13 +97,13 @@ export function TasksPage({ store }: Props) {
             <span className={`badge ${task.priority}`}>{task.priority}</span>
           </button>
         ))}
-        {open.length === 0 && <p className="empty">All clear — nice work.</p>}
+        {open.length === 0 && <p className="empty">List is clear. Nice.</p>}
       </div>
 
       {done.length > 0 && (
         <section className="section" style={{ marginTop: 24 }}>
           <div className="section-head">
-            <h2>Done</h2>
+            <h2>Finished</h2>
             <span className="tabular">{done.length}</span>
           </div>
           <div className="row-list">

@@ -1,13 +1,19 @@
 {
   "name": "Pastor Sam",
   "short_name": "Pastor Sam",
-  "description": "A calm personal companion for sermon prep, pastoral care, prayer, and daily ministry.",
+  "description": "A personal desk for the week — people to call, a sermon in progress, prayer, and the little things that keep a day honest.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#FAF8F5",
   "theme_color": "#1E293B",
   "icons": [
+    {
+      "src": "/app-icon.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
     {
       "src": "/favicon.svg",
       "sizes": "any",

@@ -6,7 +6,7 @@ export const SAMPLE_STATE: AppState = {
     displayName: 'Pastor Sam',
     theme: 'light',
     churchName: 'Grace Fellowship',
-    weeklyFocus: 'Prepare Sunday’s message on steadfast hope — and call the Rivera family after surgery.',
+    weeklyFocus: 'Finish Sunday’s hope sermon. Call Elena after her surgery.',
     remindersEnabled: true,
   },
   sermons: [

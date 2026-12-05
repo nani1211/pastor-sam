@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { Phone } from 'lucide-react';
+import { BookOpen, CheckCircle2, Flame, Heart, Phone } from 'lucide-react';
 import type { PageId } from '../components/AppShell';
 import type { StoreApi } from '../hooks/useStore';
 import { APP_TODAY, formatTime, isAppToday } from '../lib/dates';
@@ -25,37 +25,35 @@ export function TodayPage({ store, onNavigate }: Props) {
       <header className="hero">
         <p className="hero-kicker">{format(APP_TODAY, 'EEEE · MMMM d')}</p>
         <h1 className="brand">Pastor Sam</h1>
-        <p className="hero-lede">
-          Your quiet desk for today’s focus, the people in your care, and the word you’re preparing.
-        </p>
+        <p className="hero-lede">One clear morning. Who needs you, what’s next, what you’re preaching.</p>
       </header>
 
       <div className="status-strip list-enter">
         <span className="status-pill tabular">
-          {careDue.length} awaiting follow-up
+          {careDue.length === 1 ? '1 person waiting' : `${careDue.length} people waiting`}
         </span>
-        <span className="status-pill meta tabular">{openTasks.length} open tasks</span>
-        <span className="status-pill calm tabular">{state.reading.streak}-day streak</span>
+        <span className="status-pill meta tabular">
+          {openTasks.length === 1 ? '1 task left' : `${openTasks.length} tasks left`}
+        </span>
+        <span className="status-pill calm tabular">{state.reading.streak} days reading</span>
       </div>
 
       <section className="section">
         <div className="focus-plane">
-          <p className="focus-label">Today’s focus</p>
+          <p className="focus-label">What matters today</p>
           <p className="focus-text">{state.settings.weeklyFocus}</p>
         </div>
       </section>
 
       <section className="section">
         <div className="section-head">
-          <h2>Next up</h2>
+          <h2>Coming up</h2>
           <button className="link-quiet" onClick={() => onNavigate('calendar')}>
-            See the week
+            Whole week
           </button>
         </div>
         <div className="row-list list-enter">
-          {todayEvents.length === 0 && (
-            <p className="empty">Nothing on the calendar for today.</p>
-          )}
+          {todayEvents.length === 0 && <p className="empty">Calendar’s clear for today.</p>}
           {todayEvents.map((event) => (
             <button
               key={event.id}
@@ -75,9 +73,9 @@ export function TodayPage({ store, onNavigate }: Props) {
 
       <section className="section">
         <div className="section-head">
-          <h2>People to check on</h2>
+          <h2>Need a call or visit</h2>
           <button className="link-quiet" onClick={() => onNavigate('care')}>
-            All care notes
+            Everyone
           </button>
         </div>
         <div className="row-list list-enter">
@@ -99,8 +97,12 @@ export function TodayPage({ store, onNavigate }: Props) {
                       <Phone size={14} strokeWidth={1.75} aria-hidden />
                       {formatPhoneDisplay(person.phone)}
                     </a>
-                    <button className="link-quiet" style={{ marginLeft: 12 }} onClick={() => onNavigate('care')}>
-                      Open note
+                    <button
+                      className="link-quiet"
+                      style={{ marginLeft: 12 }}
+                      onClick={() => onNavigate('care')}
+                    >
+                      Notes
                     </button>
                   </p>
                 )}
@@ -113,29 +115,41 @@ export function TodayPage({ store, onNavigate }: Props) {
 
       <section className="section">
         <div className="section-head">
-          <h2>Quick actions</h2>
+          <h2>Jump in</h2>
         </div>
         <div className="quick-actions list-enter">
           <button className="action" onClick={() => onNavigate('sermons')}>
-            <strong>Continue sermon</strong>
+            <span className="action-icon">
+              <BookOpen size={18} strokeWidth={1.75} aria-hidden />
+            </span>
+            <strong>Back to the sermon</strong>
             <span>Hope That Holds</span>
           </button>
           <button className="action" onClick={() => onNavigate('prayer')}>
-            <strong>Prayer & reading</strong>
-            <span className="tabular">{state.reading.streak}-day streak</span>
+            <span className="action-icon">
+              <Flame size={18} strokeWidth={1.75} aria-hidden />
+            </span>
+            <strong>Read & pray</strong>
+            <span className="tabular">{state.reading.streak} days in a row</span>
           </button>
           <button className="action" onClick={() => onNavigate('tasks')}>
-            <strong>Ministry tasks</strong>
+            <span className="action-icon">
+              <CheckCircle2 size={18} strokeWidth={1.75} aria-hidden />
+            </span>
+            <strong>Finish a few things</strong>
             <span className="tabular">{openTasks.length} still open</span>
           </button>
           <button className="action" onClick={() => onNavigate('care')}>
-            <strong>Log a follow-up</strong>
-            <span>Visit, call, or prayer</span>
+            <span className="action-icon">
+              <Heart size={18} strokeWidth={1.75} aria-hidden />
+            </span>
+            <strong>Write a care note</strong>
+            <span>After a call or visit</span>
           </button>
         </div>
       </section>
 
-      <p className="sample-note">Sample week of Dec 5, 2026 · saved only on this device.</p>
+      <p className="sample-note">Demo week · Dec 5, 2026 · stays on this phone/browser.</p>
     </div>
   );
 }
