@@ -1,4 +1,7 @@
 import { sql } from './db';
+import { assertSafeWebhookUrl } from './webhookSafety';
+
+export { assertSafeWebhookUrl, isBlockedIp } from './webhookSafety';
 
 export type OutboundEventType = 'care_followup' | 'task_done' | 'webhook_test';
 
@@ -46,8 +49,8 @@ export async function dispatchOutboundWebhook(options: {
   meta?: Record<string, unknown>;
   webhookUrl?: string | null;
 }): Promise<WebhookResult> {
-  const url = resolveWebhookUrl(options.webhookUrl);
-  if (!url) {
+  const raw = resolveWebhookUrl(options.webhookUrl);
+  if (!raw) {
     return {
       attempted: false,
       ok: false,
@@ -56,6 +59,18 @@ export async function dispatchOutboundWebhook(options: {
       urlHost: null,
     };
   }
+
+  const safe = await assertSafeWebhookUrl(raw);
+  if (!safe.ok) {
+    return {
+      attempted: true,
+      ok: false,
+      statusCode: null,
+      error: safe.error,
+      urlHost: hostOf(raw),
+    };
+  }
+  const url = safe.url;
 
   const payload: OutboundPayload = {
     source: 'pastor-sam',
@@ -84,6 +99,7 @@ export async function dispatchOutboundWebhook(options: {
       },
       body: JSON.stringify(payload),
       signal: controller.signal,
+      redirect: 'error',
     });
     clearTimeout(timer);
     statusCode = res.status;

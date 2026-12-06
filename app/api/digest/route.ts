@@ -1,6 +1,7 @@
 import { requireIdentity } from '../../../cursor/identity';
 import { buildMorningDigest, appTodayIso } from '../../../src/lib/digest';
 import { sql } from '../../../src/lib/db';
+import { assertSafeWebhookUrl } from '../../../src/lib/webhookSafety';
 import type { AppState } from '../../../src/types';
 import { SAMPLE_STATE } from '../../../src/data/sample';
 
@@ -103,21 +104,27 @@ export async function POST(request: Request) {
   const webhook = process.env.DIGEST_WEBHOOK_URL?.trim();
   let webhookOk: boolean | null = null;
   if (webhook && (channel === 'email' || channel === 'both')) {
-    try {
-      const res = await fetch(webhook, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          to: identity.email,
-          subject: digest.subject,
-          text: digest.plainText,
-          digest,
-          ownerSub: identity.sub,
-        }),
-      });
-      webhookOk = res.ok;
-    } catch {
+    const safe = await assertSafeWebhookUrl(webhook);
+    if (!safe.ok) {
       webhookOk = false;
+    } else {
+      try {
+        const res = await fetch(safe.url, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            to: identity.email,
+            subject: digest.subject,
+            text: digest.plainText,
+            digest,
+            ownerSub: identity.sub,
+          }),
+          redirect: 'error',
+        });
+        webhookOk = res.ok;
+      } catch {
+        webhookOk = false;
+      }
     }
   }
 

@@ -51,6 +51,28 @@ export async function POST(request: Request) {
     );
   }
 
+  if (
+    result.error === 'https_required' ||
+    result.error === 'private_ip_blocked' ||
+    result.error === 'host_blocked' ||
+    result.error === 'host_not_allowlisted' ||
+    result.error === 'port_forbidden' ||
+    result.error === 'credentials_forbidden' ||
+    result.error === 'invalid_url' ||
+    result.error === 'invalid_host' ||
+    result.error === 'dns_failed'
+  ) {
+    return Response.json(
+      {
+        ok: false,
+        error: result.error,
+        hint: 'Webhook URLs must be HTTPS to a public host (no private or metadata addresses).',
+        delivery: result,
+      },
+      { status: 400 },
+    );
+  }
+
   return Response.json(
     { ok: result.ok, delivery: result },
     { headers: { 'cache-control': 'private, no-store' } },

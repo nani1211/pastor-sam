@@ -2,11 +2,16 @@ import { requireIdentity } from '../../../../cursor/identity';
 import { SAMPLE_STATE } from '../../../../src/data/sample';
 import { assistCareSummary, assistSermonOutline } from '../../../../src/lib/aiAssist';
 import { sql } from '../../../../src/lib/db';
+import { checkRateLimit } from '../../../../src/lib/rateLimit';
 import type { AppState, CarePerson, Sermon } from '../../../../src/types';
 
 export const dynamic = 'force-dynamic';
 
 type DeskRow = { payload: AppState };
+
+/** Cap model-backed assist calls per person (also covers local fallbacks). */
+const AI_ASSIST_LIMIT = 20;
+const AI_ASSIST_WINDOW_MS = 60 * 60 * 1000;
 
 async function loadState(ownerSub: string): Promise<AppState> {
   const rows = await sql<DeskRow>(
@@ -29,6 +34,23 @@ export async function POST(request: Request) {
   if (identity instanceof Response) return identity;
   if (identity.kind === 'key') {
     return Response.json({ error: 'person_required' }, { status: 403 });
+  }
+
+  const rate = checkRateLimit(`ai-assist:${identity.sub}`, {
+    limit: AI_ASSIST_LIMIT,
+    windowMs: AI_ASSIST_WINDOW_MS,
+  });
+  if (!rate.ok) {
+    return Response.json(
+      { error: 'rate_limited', retryAfterSec: rate.retryAfterSec },
+      {
+        status: 429,
+        headers: {
+          'retry-after': String(rate.retryAfterSec),
+          'cache-control': 'private, no-store',
+        },
+      },
+    );
   }
 
   let body: {
