@@ -100,7 +100,17 @@ export function SermonsPage({ store }: Props) {
                   : undefined
               }
             >
-              <span className={`badge ${sermon.status}`}>{sermon.status}</span>
+              <span className={`badge ${sermon.status}`}>
+                {sermon.status === 'ready'
+                  ? 'Ready'
+                  : sermon.status === 'draft'
+                    ? 'Draft'
+                    : sermon.status === 'outline'
+                      ? 'Outline'
+                      : sermon.status === 'idea'
+                        ? 'Idea'
+                        : 'Preached'}
+              </span>
               <span>
                 <p className="row-title">{sermon.title}</p>
                 <p className="row-sub">{sermon.series}</p>

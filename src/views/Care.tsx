@@ -2,7 +2,7 @@ import { Phone } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { StoreApi } from '../hooks/useStore';
 import { addDays, parseISO, format } from 'date-fns';
-import { appDayIso, formatHumanDate } from '../lib/dates';
+import { appDayIso, careKindLabel, formatHumanDate } from '../lib/dates';
 import { formatPhoneDisplay, telHref } from '../lib/phone';
 import type { CarePerson } from '../types';
 
@@ -96,12 +96,11 @@ export function CarePage({ store }: Props) {
         Just your list — who to call, visit, or hold in prayer.
       </p>
 
-      <div className="status-strip">
-        <span className="status-pill tabular">
-          {dueCount === 1 ? '1 due today' : `${dueCount} due today`}
-        </span>
-        <span className="status-pill meta tabular">{people.length} total</span>
-      </div>
+      <p className="meta tabular" style={{ marginBottom: 14 }}>
+        {dueCount === 1 ? '1 due today' : `${dueCount} due today`}
+        {' · '}
+        {people.length} on your list
+      </p>
 
       <div className="row-list list-enter" style={{ marginBottom: 18 }}>
         {people.map((person) => (
@@ -121,7 +120,8 @@ export function CarePage({ store }: Props) {
             }
           >
             <span className={`badge ${person.priority === 'high' ? 'high' : person.kind}`}>
-              {person.kind}
+              {careKindLabel(person.kind)}
+              {person.priority === 'high' ? ' · High' : ''}
             </span>
             <span>
               <p className="row-title">{person.name}</p>
@@ -142,7 +142,8 @@ export function CarePage({ store }: Props) {
         <div className="section-head">
           <h2 style={{ margin: 0, fontSize: '1.4rem' }}>{active.name}</h2>
           <span className={`badge ${active.priority === 'high' ? 'high' : active.kind}`}>
-            {active.kind}
+            {careKindLabel(active.kind)}
+            {active.priority === 'high' ? ' · High' : ''}
           </span>
         </div>
         <p style={{ margin: '0 0 10px', lineHeight: 1.5, fontSize: 15 }}>{active.situation}</p>

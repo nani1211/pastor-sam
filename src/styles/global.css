@@ -1,61 +1,93 @@
 @import 'tailwindcss';
 
+/* Self-hosted faces — Literata (reading desk) + Source Sans 3 (clear UI) */
+@font-face {
+  font-family: 'Literata';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/literata-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Literata';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/literata-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/source-sans-3-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/source-sans-3-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-  /* Warm editorial SaaS tokens */
-  --canvas: #faf8f5;
-  --stone: #f2efe9;
-  --card: #ffffff;
-  --ink: #18181b;
-  --ink-secondary: #57534e;
-  --ink-muted: #5c564e;
-  --brand: #1e293b;
-  --brand-hover: #0f172a;
-  --border: #e6e1d8;
-  --divider: #efece6;
-  --shadow-soft: 0 1px 2px rgba(24, 24, 27, 0.04);
-  --shadow-lift: 0 8px 24px rgba(24, 24, 27, 0.06);
+  /* Morning desk: linen paper, walnut ink, moss action, lamp gold */
+  --canvas: #f3efe6;
+  --stone: #e8e2d4;
+  --card: #faf7f0;
+  --ink: #241f1a;
+  --ink-secondary: #4a433a;
+  --ink-muted: #5f574c;
+  --brand: #2f3d34;
+  --brand-hover: #243029;
+  --border: #d9d1c3;
+  --divider: #ebe4d7;
+  --shadow-soft: 0 1px 2px rgba(36, 31, 26, 0.05);
+  --shadow-lift: 0 10px 28px rgba(36, 31, 26, 0.08);
 
-  /* Semantic badges */
-  --badge-urgent-bg: #fdf2ee;
-  --badge-urgent-border: #f5d0c5;
-  --badge-urgent-text: #b44324;
-  --badge-meta-bg: #f4f1ea;
-  --badge-meta-border: #e2ddd2;
-  --badge-meta-text: #57534e;
-  --badge-success-bg: #eef6f0;
-  --badge-success-text: #1e6b3b;
+  --badge-urgent-bg: #f3ebe4;
+  --badge-urgent-border: #dfcfc0;
+  --badge-urgent-text: #7a3e2a;
+  --badge-meta-bg: #ece6da;
+  --badge-meta-border: #d9d1c3;
+  --badge-meta-text: #4a433a;
+  --badge-success-bg: #e6eee8;
+  --badge-success-text: #2f4a38;
 
-  /* Legacy aliases used across pages */
   --forest: var(--brand);
   --forest-deep: var(--brand-hover);
-  --moss: #334155;
+  --moss: #3d5245;
   --sage: var(--ink-secondary);
-  --gold: #a67c52;
-  --gold-soft: #c4a484;
-  --gold-glow: rgba(30, 41, 59, 0.12);
+  --gold: #8b6b3f;
+  --gold-soft: #b89a6a;
+  --gold-glow: rgba(47, 61, 52, 0.12);
   --parchment: var(--stone);
   --ivory: var(--canvas);
-  --cream: #ebe6de;
+  --cream: #e5ddd0;
   --muted: var(--ink-secondary);
   --line: var(--border);
   --danger: var(--badge-urgent-text);
   --surface: var(--card);
   --surface-strong: var(--card);
   --shadow: var(--shadow-soft);
-  --radius: 16px;
-  --radius-sm: 12px;
-  --nav-h: 72px;
-  --font-display: 'Fraunces', 'Palatino Linotype', serif;
-  --font-ui: 'Karla', 'Gill Sans', sans-serif;
-  --ease: 150ms ease;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --nav-h: 76px;
+  --font-display: 'Literata', 'Palatino Linotype', Georgia, serif;
+  --font-ui: 'Source Sans 3', 'Gill Sans', 'Trebuchet MS', sans-serif;
+  --ease: 160ms ease;
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
 
 html[data-theme='warm'] {
-  --canvas: #f5f1ea;
-  --stone: #ebe5db;
-  --card: #fffdf9;
+  --canvas: #efe8db;
+  --stone: #e3d9c8;
+  --card: #f8f3ea;
 }
 
 *,
@@ -74,7 +106,11 @@ body {
   margin: 0;
   font-family: var(--font-ui);
   color: var(--ink);
-  background: var(--canvas);
+  background-color: var(--canvas);
+  background-image:
+    radial-gradient(ellipse at top, rgba(255, 252, 245, 0.7), transparent 55%),
+    linear-gradient(180deg, var(--canvas), var(--stone));
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -125,14 +161,18 @@ h3,
   font-variant-numeric: tabular-nums;
 }
 
-.eyebrow {
+.eyebrow,
+.side-tag {
   margin: 0 0 8px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   color: var(--ink-muted);
   font-family: var(--font-ui);
+}
+
+.side-tag {
+  margin: 0 12px 20px;
 }
 
 .app-shell {
@@ -217,9 +257,9 @@ h3,
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  background-color: #1e293b;
+  background-color: #2a332c;
   background-image:
-    linear-gradient(180deg, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0.72) 55%, rgba(15, 23, 42, 0.88) 100%),
+    linear-gradient(180deg, rgba(36, 48, 40, 0.2) 0%, rgba(28, 36, 30, 0.7) 52%, rgba(24, 31, 26, 0.9) 100%),
     url('/hero-morning.jpg');
   background-size: cover;
   background-position: center 40%;
@@ -245,12 +285,12 @@ h3,
 }
 
 .hero-kicker {
-  margin: 0 0 12px;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(250, 248, 245, 0.72);
-  font-weight: 600;
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: rgba(250, 248, 245, 0.78);
+  font-weight: 500;
   font-family: var(--font-ui);
 }
 
@@ -370,10 +410,9 @@ h3,
 }
 
 .focus-label {
-  margin: 0 0 8px;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
   color: var(--ink-muted);
   font-weight: 600;
   font-family: var(--font-ui);
@@ -435,9 +474,8 @@ h3,
 .digest-focus-label {
   display: block;
   margin-bottom: 4px;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.88rem;
+  letter-spacing: 0.01em;
   color: var(--ink-muted);
   font-weight: 600;
   font-family: var(--font-ui);
@@ -449,9 +487,8 @@ h3,
 
 .digest-block-title {
   margin: 0 0 8px;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
   color: var(--ink-muted);
   font-weight: 600;
 }
@@ -592,6 +629,50 @@ h3,
   padding: 4px;
   border-radius: 8px;
   cursor: pointer;
+}
+
+.more-card {
+  margin-bottom: calc(var(--nav-h) + 12px);
+}
+
+.more-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.more-row {
+  appearance: none;
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+}
+
+.more-row:hover,
+.more-row:focus-visible {
+  background: var(--stone);
+  border-color: var(--border);
+}
+
+.more-row strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.more-row .row-sub {
+  display: block;
+  margin-top: 2px;
 }
 
 @media (max-width: 480px) {
@@ -871,14 +952,17 @@ h3,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  border-radius: 999px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  border-radius: 8px;
   padding: 5px 9px;
   border: 1px solid transparent;
   white-space: nowrap;
+  background: var(--badge-meta-bg);
+  color: var(--badge-meta-text);
+  border-color: var(--badge-meta-border);
 }
 
 .badge.ready,
@@ -1240,9 +1324,6 @@ h3,
     letter-spacing: -0.02em;
   }
 
-  .side-eyebrow {
-    margin: 0 12px 20px;
-  }
 
   .side-nav .nav-btn {
     flex-direction: row;

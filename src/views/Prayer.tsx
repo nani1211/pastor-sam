@@ -61,7 +61,7 @@ export function PrayerPage({ store }: Props) {
                 {nextReading.completed ? 'You finished this one' : 'Tap when you’re done'}
               </p>
             </span>
-            <span className="badge read">read</span>
+            <span className="badge read">Reading</span>
           </button>
         )}
 

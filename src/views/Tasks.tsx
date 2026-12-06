@@ -94,7 +94,13 @@ export function TasksPage({ store }: Props) {
                 {dueLabel(task.dueDate)} · {task.area}
               </p>
             </span>
-            <span className={`badge ${task.priority}`}>{task.priority}</span>
+            <span className={`badge ${task.priority}`}>
+              {task.priority === 'high'
+                ? 'High'
+                : task.priority === 'medium'
+                  ? 'Medium'
+                  : 'Low'}
+            </span>
           </button>
         ))}
         {open.length === 0 && <p className="empty">List is clear. Nice.</p>}

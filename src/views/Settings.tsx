@@ -103,8 +103,8 @@ export function SettingsPage({ store }: Props) {
             value={state.settings.theme}
             onChange={(e) => updateSettings({ theme: e.target.value as ThemePreference })}
           >
-            <option value="light">Soft light</option>
-            <option value="warm">A bit warmer</option>
+            <option value="light">Morning linen</option>
+            <option value="warm">Lamp-warm</option>
             <option value="system">Match the phone</option>
           </select>
         </div>

@@ -1,7 +1,7 @@
 import { format, isSameDay, parseISO } from 'date-fns';
 import { useMemo, useState } from 'react';
 import type { StoreApi } from '../hooks/useStore';
-import { APP_TODAY, formatTimeRange, weekDays } from '../lib/dates';
+import { APP_TODAY, eventKindLabel, formatTimeRange, weekDays } from '../lib/dates';
 
 type Props = { store: StoreApi };
 
@@ -62,7 +62,7 @@ export function CalendarPage({ store }: Props) {
           <div key={event.id} className="panel">
             <div className="section-head" style={{ marginBottom: 6 }}>
               <h3 style={{ margin: 0 }}>{event.title}</h3>
-              <span className={`badge ${event.kind}`}>{event.kind}</span>
+              <span className={`badge ${event.kind}`}>{eventKindLabel(event.kind)}</span>
             </div>
             <p className="row-sub tabular" style={{ margin: 0 }}>
               {formatTimeRange(event.start, event.end)}
