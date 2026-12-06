@@ -50,8 +50,7 @@ export function SettingsPage({ store }: Props) {
 
   return (
     <div className="page">
-      <p className="eyebrow">You</p>
-      <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 18px' }}>
+      <h1 className="brand page-title" style={{ marginBottom: 18 }}>
         A few preferences
       </h1>
 

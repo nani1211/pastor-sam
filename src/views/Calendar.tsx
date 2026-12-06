@@ -20,13 +20,8 @@ export function CalendarPage({ store }: Props) {
 
   return (
     <div className="page">
-      <p className="eyebrow">Week</p>
-      <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 8px' }}>
-        What’s on
-      </h1>
-      <p className="meta" style={{ marginBottom: 18 }}>
-        Services, meetings, study time, visits.
-      </p>
+      <h1 className="brand page-title">What’s on</h1>
+      <p className="page-lede">Services, meetings, study time, visits.</p>
 
       <div className="week-strip list-enter">
         {days.map((day) => {

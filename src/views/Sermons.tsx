@@ -63,10 +63,7 @@ export function SermonsPage({ store }: Props) {
   if (!active) {
     return (
       <div className="page">
-        <p className="eyebrow">Sunday</p>
-        <h1 className="brand" style={{ fontSize: '2rem', color: 'var(--ink)' }}>
-          The message
-        </h1>
+        <h1 className="brand page-title">The message</h1>
         <p className="empty">Nothing cooking yet.</p>
       </div>
     );
@@ -74,13 +71,8 @@ export function SermonsPage({ store }: Props) {
 
   return (
     <div className="page">
-      <p className="eyebrow">Sunday</p>
-      <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 8px' }}>
-        The message
-      </h1>
-      <p className="meta" style={{ marginBottom: 18 }}>
-        Texts, outline, and the parts you’ve already written.
-      </p>
+      <h1 className="brand page-title">The message</h1>
+      <p className="page-lede">Texts, outline, and the parts you’ve already written.</p>
 
       <div className="row-list list-enter" style={{ marginBottom: 20 }}>
         {[...state.sermons]
@@ -94,11 +86,7 @@ export function SermonsPage({ store }: Props) {
                 setSuggestions([]);
                 setAssistNote(null);
               }}
-              style={
-                sermon.id === active.id
-                  ? { borderColor: '#d9d2c6', boxShadow: 'var(--shadow-lift)' }
-                  : undefined
-              }
+              data-selected={sermon.id === active.id ? 'true' : undefined}
             >
               <span className={`badge ${sermon.status}`}>
                 {sermon.status === 'ready'

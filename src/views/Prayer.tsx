@@ -19,8 +19,7 @@ export function PrayerPage({ store }: Props) {
 
   return (
     <div className="page">
-      <p className="eyebrow">Quiet time</p>
-      <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 14px' }}>
+      <h1 className="brand page-title" style={{ marginBottom: 18, maxWidth: '18ch' }}>
         Read a little. Pray a little.
       </h1>
 
@@ -54,7 +53,7 @@ export function PrayerPage({ store }: Props) {
             className={`reading-day${nextReading.completed ? ' done' : ''}`}
             onClick={() => markReadingDay(nextReading.day)}
           >
-            <span className="check">{nextReading.completed ? '✓' : ''}</span>
+            <span className="check" />
             <span>
               <p className="row-title">{nextReading.passage}</p>
               <p className="row-sub">
@@ -72,7 +71,7 @@ export function PrayerPage({ store }: Props) {
               className={`reading-day${day.completed ? ' done' : ''}`}
               onClick={() => markReadingDay(day.day)}
             >
-              <span className="check">{day.completed ? '✓' : ''}</span>
+              <span className="check" />
               <span>
                 <p className="row-title">Day {day.day}</p>
                 <p className="row-sub">{day.passage}</p>
@@ -124,7 +123,7 @@ export function PrayerPage({ store }: Props) {
                   className="task-row done"
                   onClick={() => togglePrayer(prayer.id)}
                 >
-                  <span className="check">✓</span>
+                  <span className="check" />
                   <span>
                     <p className="row-title">{prayer.title}</p>
                     {prayer.detail && <p className="row-sub">{prayer.detail}</p>}

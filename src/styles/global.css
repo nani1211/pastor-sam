@@ -139,12 +139,52 @@ a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(30, 41, 59, 0.2);
+  outline: 2px solid color-mix(in srgb, var(--brand) 55%, transparent);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand) 22%, transparent);
+  color: var(--ink);
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--brand);
 }
 
 a {
   color: inherit;
+  text-underline-offset: 0.18em;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink-muted) 45%, transparent) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ink-muted) 40%, transparent);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 h1,
@@ -233,18 +273,10 @@ h3,
   }
 }
 
+/* One page enter is enough — avoid staggered card rain */
 .list-enter > * {
-  animation: rise-in 420ms var(--ease-enter) both;
+  animation: none;
 }
-
-.list-enter > *:nth-child(1) { animation-delay: 30ms; }
-.list-enter > *:nth-child(2) { animation-delay: 60ms; }
-.list-enter > *:nth-child(3) { animation-delay: 90ms; }
-.list-enter > *:nth-child(4) { animation-delay: 120ms; }
-.list-enter > *:nth-child(5) { animation-delay: 150ms; }
-.list-enter > *:nth-child(6) { animation-delay: 180ms; }
-.list-enter > *:nth-child(7) { animation-delay: 210ms; }
-.list-enter > *:nth-child(8) { animation-delay: 240ms; }
 
 /* Hero — full-bleed photo with ink wash */
 .hero {
@@ -276,7 +308,7 @@ h3,
   }
 }
 
-.brand {
+.hero .brand {
   font-size: clamp(2.5rem, 8vw, 3.5rem);
   line-height: 0.94;
   margin: 0 0 12px;
@@ -286,10 +318,10 @@ h3,
 
 .hero-kicker {
   margin: 0 0 10px;
-  font-size: 0.95rem;
+  font-size: 1rem;
   letter-spacing: 0.01em;
   text-transform: none;
-  color: rgba(250, 248, 245, 0.78);
+  color: rgba(250, 248, 245, 0.88);
   font-weight: 500;
   font-family: var(--font-ui);
 }
@@ -310,6 +342,7 @@ h3,
   overflow: hidden;
   border: 1px solid var(--border);
   box-shadow: var(--shadow-soft);
+  margin-top: 6px;
   margin-bottom: 18px;
   background: var(--stone);
 }
@@ -737,9 +770,9 @@ h3,
 
 .rhythm-line dt {
   margin: 0;
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.88rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--ink-muted);
   font-weight: 600;
   font-family: var(--font-ui);
@@ -831,8 +864,12 @@ h3,
 .row:focus-visible,
 .action:hover,
 .action:focus-visible,
-.panel:hover {
-  border-color: #d9d2c6;
+.panel:hover,
+.task-row:hover,
+.task-row:focus-visible,
+.reading-day:hover,
+.reading-day:focus-visible {
+  border-color: color-mix(in srgb, var(--gold) 35%, var(--border));
   box-shadow: var(--shadow-lift);
 }
 
@@ -843,6 +880,12 @@ h3,
 
 .row-interactive {
   cursor: pointer;
+}
+
+.row[data-selected='true'] {
+  border-color: color-mix(in srgb, var(--gold) 42%, var(--border));
+  box-shadow: var(--shadow-lift);
+  background: color-mix(in srgb, var(--card) 88%, var(--stone));
 }
 
 .row-title {
@@ -930,6 +973,10 @@ h3,
 .cta:hover,
 .cta:focus-visible {
   background: var(--brand-hover);
+}
+
+.cta:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .cta:disabled,
@@ -1122,9 +1169,9 @@ h3,
   align-items: center;
   padding: 24px;
   border-radius: var(--radius);
-  background: linear-gradient(145deg, #1e293b, #0f172a);
+  background: linear-gradient(145deg, var(--moss), var(--brand-hover));
   color: #faf8f5;
-  border: 1px solid #0f172a;
+  border: 1px solid color-mix(in srgb, var(--brand-hover) 80%, #000);
 }
 
 .streak-num {
@@ -1170,15 +1217,27 @@ h3,
   border: 1.75px solid var(--ink-muted);
   display: grid;
   place-items: center;
-  color: transparent;
-  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.check::after {
+  content: '';
+  width: 5px;
+  height: 9px;
+  border: solid transparent;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-1px);
 }
 
 .reading-day.done .check,
 .task-row.done .check {
   background: var(--badge-success-text);
   border-color: var(--badge-success-text);
-  color: #fff;
+}
+
+.reading-day.done .check::after,
+.task-row.done .check::after {
+  border-color: #fff;
 }
 
 .task-row {
@@ -1218,13 +1277,30 @@ h3,
   background: var(--card);
   border-radius: 12px;
   padding: 12px 14px;
+  min-height: 44px;
   transition: border-color var(--ease), box-shadow var(--ease);
+}
+
+.field input:hover,
+.field select:hover,
+.field textarea:hover,
+.composer input:hover {
+  border-color: color-mix(in srgb, var(--ink-muted) 45%, var(--border));
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.composer input:focus {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent);
+  outline: none;
 }
 
 .field input::placeholder,
 .field textarea::placeholder,
 .composer input::placeholder {
-  color: var(--ink-muted);
+  color: color-mix(in srgb, var(--ink-muted) 85%, transparent);
 }
 
 .field textarea {
@@ -1243,7 +1319,7 @@ h3,
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 4px;
-  background: rgba(250, 248, 245, 0.94);
+  background: color-mix(in srgb, var(--canvas) 92%, transparent);
   backdrop-filter: blur(14px);
   border-top: 1px solid var(--border);
   z-index: 40;
@@ -1385,27 +1461,22 @@ h3,
   padding: 0;
 }
 
-.settings-fab {
-  position: fixed;
-  top: 14px;
-  right: 14px;
-  z-index: 30;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.92);
+.page-title {
+  font-size: clamp(1.7rem, 4.6vw, 2.15rem);
   color: var(--ink);
-  display: grid;
-  place-items: center;
-  box-shadow: var(--shadow-soft);
-  backdrop-filter: blur(8px);
+  margin: 0 0 10px;
+  line-height: 1.12;
+  text-shadow: none;
+  text-wrap: balance;
 }
 
-.settings-fab.on-hero {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.22);
-  color: #faf8f5;
+.page-lede {
+  margin: 0 0 22px;
+  max-width: 34ch;
+  font-size: 1.02rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+  text-wrap: pretty;
 }
 
 .composer {

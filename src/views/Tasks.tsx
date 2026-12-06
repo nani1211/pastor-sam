@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import type { StoreApi } from '../hooks/useStore';
-import { dueLabel } from '../lib/dates';
+import { appDayIso, dueLabel } from '../lib/dates';
 import type { Priority, Task } from '../types';
 
 type Props = { store: StoreApi };
@@ -28,7 +28,7 @@ export function TasksPage({ store }: Props) {
     const task: Omit<Task, 'id' | 'done'> = {
       title: title.trim(),
       priority,
-      dueDate: '2026-12-05',
+      dueDate: appDayIso(),
       area: 'ministry',
     };
     addTask(task);
@@ -38,13 +38,8 @@ export function TasksPage({ store }: Props) {
 
   return (
     <div className="page">
-      <p className="eyebrow">To-do</p>
-      <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 8px' }}>
-        Odds and ends
-      </h1>
-      <p className="meta" style={{ marginBottom: 14 }}>
-        The small stuff that still needs doing.
-      </p>
+      <h1 className="brand page-title">Odds and ends</h1>
+      <p className="page-lede">The small stuff that still needs doing.</p>
 
       <div className="status-strip">
         <span className="status-pill tabular">
@@ -115,7 +110,7 @@ export function TasksPage({ store }: Props) {
           <div className="row-list">
             {done.map((task) => (
               <button key={task.id} className="task-row done" onClick={() => toggleTask(task.id)}>
-                <span className="check">✓</span>
+                <span className="check" />
                 <span>
                   <p className="row-title">{task.title}</p>
                   <p className="row-sub">{task.area}</p>

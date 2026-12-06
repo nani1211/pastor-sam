@@ -36,10 +36,7 @@ export function CarePage({ store }: Props) {
   if (!active) {
     return (
       <div className="page">
-        <p className="eyebrow">People</p>
-        <h1 className="brand" style={{ fontSize: '2rem', color: 'var(--ink)' }}>
-          Who you’re walking with
-        </h1>
+        <h1 className="brand page-title">Who you’re walking with</h1>
         <p className="empty">Nobody on the list yet.</p>
       </div>
     );
@@ -88,13 +85,8 @@ export function CarePage({ store }: Props) {
 
   return (
     <div className="page">
-      <p className="eyebrow">People</p>
-      <h1 className="brand" style={{ fontSize: '2.2rem', color: 'var(--ink)', margin: '0 0 8px' }}>
-        Who you’re walking with
-      </h1>
-      <p className="meta" style={{ marginBottom: 14 }}>
-        Just your list — who to call, visit, or hold in prayer.
-      </p>
+      <h1 className="brand page-title">Who you’re walking with</h1>
+      <p className="page-lede">Just your list — who to call, visit, or hold in prayer.</p>
 
       <p className="meta tabular" style={{ marginBottom: 14 }}>
         {dueCount === 1 ? '1 due today' : `${dueCount} due today`}
@@ -113,11 +105,7 @@ export function CarePage({ store }: Props) {
               setSuggestions([]);
               setAssistNote(null);
             }}
-            style={
-              person.id === active.id
-                ? { borderColor: '#d9d2c6', boxShadow: 'var(--shadow-lift)' }
-                : undefined
-            }
+            data-selected={person.id === active.id ? 'true' : undefined}
           >
             <span className={`badge ${person.priority === 'high' ? 'high' : person.kind}`}>
               {careKindLabel(person.kind)}
