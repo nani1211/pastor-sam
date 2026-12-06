@@ -28,7 +28,7 @@ export default function App() {
     document.documentElement.dataset.theme = resolveTheme(store.state.settings.theme);
   }, [store.state.settings.theme]);
 
-  useReminders(store.state);
+  useReminders(store.state, store.ownerKey);
 
   let content = <TodayPage store={store} onNavigate={setPage} />;
   if (page === 'sermons') content = <SermonsPage store={store} />;

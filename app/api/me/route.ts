@@ -14,6 +14,7 @@ export async function GET(request: Request) {
     {
       signedIn: true,
       kind: identity.kind,
+      sub: identity.sub,
       name: identity.name,
       email: identity.email,
       simulated: identity.simulated === true,

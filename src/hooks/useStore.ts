@@ -11,9 +11,27 @@ import type {
   Task,
 } from '../types';
 
-const STORAGE_KEY = 'pastor-sam-app-v2';
+const STORAGE_PREFIX = 'pastor-sam-app-v3:';
+const LEGACY_UNSCOPED_KEYS = ['pastor-sam-app-v2', 'pastor-sam-app-v1'] as const;
 
 export type SyncStatus = 'loading' | 'local' | 'synced' | 'saving' | 'error';
+
+type MeResponse =
+  | {
+      signedIn: true;
+      kind?: string;
+      sub?: string;
+      name?: string;
+      email?: string;
+      simulated?: boolean;
+      stage?: string;
+    }
+  | { signedIn?: false; reason?: string }
+  | null;
+
+function storageKeyFor(ownerKey: string) {
+  return `${STORAGE_PREFIX}${ownerKey}`;
+}
 
 function mergeLoaded(parsed: Partial<AppState>): AppState {
   const sampleById = Object.fromEntries(SAMPLE_STATE.care.map((c) => [c.id, c]));
@@ -31,25 +49,35 @@ function mergeLoaded(parsed: Partial<AppState>): AppState {
   };
 }
 
-function loadLocal(): AppState {
+/** Load only identity-scoped cache — never unscoped legacy keys. */
+function loadLocalFor(ownerKey: string | null): AppState {
+  if (!ownerKey || typeof window === 'undefined') {
+    return structuredClone(SAMPLE_STATE);
+  }
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      const legacy = localStorage.getItem('pastor-sam-app-v1');
-      if (legacy) {
-        const parsed = JSON.parse(legacy) as AppState;
-        return mergeLoaded(parsed);
-      }
-      return structuredClone(SAMPLE_STATE);
-    }
+    const raw = localStorage.getItem(storageKeyFor(ownerKey));
+    if (!raw) return structuredClone(SAMPLE_STATE);
     return mergeLoaded(JSON.parse(raw) as AppState);
   } catch {
     return structuredClone(SAMPLE_STATE);
   }
 }
 
-function saveLocal(state: AppState) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+function saveLocalFor(ownerKey: string | null, state: AppState) {
+  if (!ownerKey || typeof window === 'undefined') return;
+  localStorage.setItem(storageKeyFor(ownerKey), JSON.stringify(state));
+}
+
+/** Drop unscoped legacy caches so they cannot seed another account. */
+function clearUnscopedLegacy() {
+  if (typeof window === 'undefined') return;
+  for (const key of LEGACY_UNSCOPED_KEYS) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      /* ignore */
+    }
+  }
 }
 
 async function fetchDesk(): Promise<{ state: AppState | null; ok: boolean }> {
@@ -78,52 +106,89 @@ async function putDesk(state: AppState): Promise<boolean> {
 }
 
 export function useStore() {
-  const [state, setState] = useState<AppState>(() =>
-    typeof window === 'undefined' ? structuredClone(SAMPLE_STATE) : loadLocal(),
-  );
+  const [state, setState] = useState<AppState>(() => structuredClone(SAMPLE_STATE));
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('loading');
   const [viewerName, setViewerName] = useState<string | null>(null);
+  const [ownerKey, setOwnerKey] = useState<string | null>(null);
   const [cloudReady, setCloudReady] = useState(false);
   const hydrated = useRef(false);
+  const ownerKeyRef = useRef<string | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    hydrated.current = false;
+    setSyncStatus('loading');
+    setCloudReady(false);
+
     (async () => {
-      const me = await fetch('/api/me', { credentials: 'same-origin' })
+      clearUnscopedLegacy();
+
+      const me = (await fetch('/api/me', { credentials: 'same-origin' })
         .then((r) => r.json())
-        .catch(() => null) as
-        | { signedIn?: boolean; name?: string; simulated?: boolean }
-        | null;
+        .catch(() => null)) as MeResponse;
 
       if (cancelled) return;
-      if (me?.signedIn) {
-        setViewerName(me.name || 'Pastor Sam');
+
+      const signedIn = Boolean(me && 'signedIn' in me && me.signedIn);
+      const sub =
+        signedIn && me && 'sub' in me && typeof me.sub === 'string' && me.sub.trim()
+          ? me.sub.trim()
+          : null;
+
+      // Without a stable sub, keep an ephemeral guest key — never reuse unscoped desk data.
+      const nextOwner = sub ?? (signedIn ? null : 'signed-out');
+      if (!nextOwner) {
+        // Signed-in but missing sub — refuse to sync local caches into the cloud.
+        setOwnerKey(null);
+        ownerKeyRef.current = null;
+        setViewerName(me && 'name' in me ? me.name || 'Pastor Sam' : null);
+        setState(structuredClone(SAMPLE_STATE));
+        setCloudReady(false);
+        setSyncStatus('local');
+        hydrated.current = true;
+        return;
+      }
+
+      if (ownerKeyRef.current && ownerKeyRef.current !== nextOwner) {
+        // Identity changed: drop in-memory desk before loading the new owner.
+        setState(structuredClone(SAMPLE_STATE));
+      }
+      ownerKeyRef.current = nextOwner;
+      setOwnerKey(nextOwner);
+      if (signedIn) {
+        setViewerName((me && 'name' in me && me.name) || 'Pastor Sam');
+      } else {
+        setViewerName(null);
       }
 
       const remote = await fetchDesk();
       if (cancelled) return;
 
-      if (remote.ok) {
+      if (remote.ok && signedIn && sub) {
         setCloudReady(true);
         if (remote.state) {
           const merged = mergeLoaded(remote.state);
           setState(merged);
-          saveLocal(merged);
+          saveLocalFor(nextOwner, merged);
           setSyncStatus('synced');
         } else {
-          const local = loadLocal();
+          // Empty cloud desk: seed from this owner's scoped cache or sample — never unscoped.
+          const local = loadLocalFor(nextOwner);
           setState(local);
+          saveLocalFor(nextOwner, local);
           const saved = await putDesk(local);
           setSyncStatus(saved ? 'synced' : 'local');
         }
       } else {
         setCloudReady(false);
-        setState(loadLocal());
+        const local = loadLocalFor(nextOwner);
+        setState(local);
         setSyncStatus('local');
       }
       hydrated.current = true;
     })();
+
     return () => {
       cancelled = true;
     };
@@ -131,15 +196,19 @@ export function useStore() {
 
   useEffect(() => {
     if (!hydrated.current) return;
-    saveLocal(state);
-    if (!cloudReady) {
-      setSyncStatus('local');
+    const key = ownerKeyRef.current;
+    saveLocalFor(key, state);
+    if (!cloudReady || !key || key === 'signed-out') {
+      setSyncStatus((s) => (s === 'loading' ? s : 'local'));
       return;
     }
     if (saveTimer.current) clearTimeout(saveTimer.current);
     setSyncStatus('saving');
     saveTimer.current = setTimeout(() => {
+      // Only PUT if identity is still the same owner that hydrated this desk.
+      if (ownerKeyRef.current !== key) return;
       void putDesk(state).then((ok) => {
+        if (ownerKeyRef.current !== key) return;
         setSyncStatus(ok ? 'synced' : 'error');
       });
     }, 500);
@@ -276,11 +345,11 @@ export function useStore() {
   const resetSample = useCallback(() => {
     const fresh = structuredClone(SAMPLE_STATE);
     setState(fresh);
-    saveLocal(fresh);
+    saveLocalFor(ownerKeyRef.current, fresh);
   }, []);
 
   const syncNow = useCallback(async () => {
-    if (!cloudReady) return;
+    if (!cloudReady || !ownerKeyRef.current || ownerKeyRef.current === 'signed-out') return;
     setSyncStatus('saving');
     const ok = await putDesk(state);
     setSyncStatus(ok ? 'synced' : 'error');
@@ -291,6 +360,7 @@ export function useStore() {
     syncStatus,
     cloudReady,
     viewerName,
+    ownerKey,
     updateSettings,
     updateSermon,
     updateCare,

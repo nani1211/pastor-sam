@@ -3,7 +3,11 @@ import type { AppState } from '../types';
 import { APP_TODAY } from '../lib/dates';
 import { format } from 'date-fns';
 
-const NOTIFIED_KEY = 'pastor-sam-notified-day';
+function notifiedKey(ownerKey: string | null) {
+  return ownerKey
+    ? `pastor-sam-notified-day:${ownerKey}`
+    : 'pastor-sam-notified-day:unsigned';
+}
 
 function dueItems(state: AppState) {
   const day = format(APP_TODAY, 'yyyy-MM-dd');
@@ -12,8 +16,12 @@ function dueItems(state: AppState) {
   return { care, tasks };
 }
 
-export function useReminders(state: AppState) {
+export function useReminders(state: AppState, ownerKey: string | null = null) {
   const fired = useRef(false);
+
+  useEffect(() => {
+    fired.current = false;
+  }, [ownerKey]);
 
   useEffect(() => {
     if (!state.settings.remindersEnabled || fired.current) return;
@@ -23,7 +31,8 @@ export function useReminders(state: AppState) {
     if (care.length === 0 && tasks.length === 0) return;
 
     const dayKey = format(APP_TODAY, 'yyyy-MM-dd');
-    const already = localStorage.getItem(NOTIFIED_KEY);
+    const storageKey = notifiedKey(ownerKey);
+    const already = localStorage.getItem(storageKey);
     if (already === dayKey) return;
 
     const body = [
@@ -37,9 +46,9 @@ export function useReminders(state: AppState) {
       try {
         new Notification('Pastor Sam — today’s follow-ups', {
           body,
-          tag: `pastor-sam-${dayKey}`,
+          tag: `pastor-sam-${ownerKey || 'unsigned'}-${dayKey}`,
         });
-        localStorage.setItem(NOTIFIED_KEY, dayKey);
+        localStorage.setItem(storageKey, dayKey);
         fired.current = true;
       } catch {
         /* ignore */
@@ -53,7 +62,7 @@ export function useReminders(state: AppState) {
         if (perm === 'granted') show();
       });
     }
-  }, [state]);
+  }, [state, ownerKey]);
 }
 
 export function getDueSummary(state: AppState) {
