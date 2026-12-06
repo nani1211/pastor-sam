@@ -2,7 +2,6 @@ import {
   addDays,
   format,
   isSameDay,
-  isToday,
   parseISO,
   startOfWeek,
 } from 'date-fns';
@@ -44,9 +43,42 @@ export function weekDays(from: Date = APP_TODAY) {
   return Array.from({ length: 7 }, (_, i) => addDays(start, i));
 }
 
+/** True only for the desk’s anchored “today” (demo day), never OR’d with the wall clock. */
 export function isAppToday(date: string | Date) {
   const d = typeof date === 'string' ? parseISO(date) : date;
-  return isSameDay(d, APP_TODAY) || isToday(d);
+  return isSameDay(d, APP_TODAY);
+}
+
+export function eventKindLabel(kind: string) {
+  switch (kind) {
+    case 'service':
+      return 'Service';
+    case 'meeting':
+      return 'Meeting';
+    case 'study':
+      return 'Study';
+    case 'care':
+      return 'Care';
+    case 'personal':
+      return 'Personal';
+    default:
+      return kind;
+  }
+}
+
+export function careKindLabel(kind: string) {
+  switch (kind) {
+    case 'visit':
+      return 'Visit';
+    case 'call':
+      return 'Call';
+    case 'prayer':
+      return 'Prayer';
+    case 'note':
+      return 'Note';
+    default:
+      return kind;
+  }
 }
 
 export function dueLabel(dueDate: string) {

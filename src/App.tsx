@@ -1,4 +1,3 @@
-import { Settings } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { AppShell, type PageId } from './components/AppShell';
 import { useReminders } from './hooks/useReminders';
@@ -42,15 +41,6 @@ export default function App() {
   return (
     <AppShell page={page} onNavigate={setPage} careDueCount={careDueCount}>
       <div key={page}>{content}</div>
-      {page !== 'settings' && (
-        <button
-          className={`settings-fab${page === 'today' ? ' on-hero' : ''}`}
-          aria-label="Open settings"
-          onClick={() => setPage('settings')}
-        >
-          <Settings size={16} strokeWidth={1.75} aria-hidden />
-        </button>
-      )}
     </AppShell>
   );
 }

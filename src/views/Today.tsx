@@ -1,11 +1,16 @@
 import { format } from 'date-fns';
-import { BookOpen, CheckCircle2, Flame, Heart, Mail, Phone } from 'lucide-react';
+import { BookOpen, CheckCircle2, Flame, Heart, Mail, Phone, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { PageId } from '../components/AppShell';
-import { PersonalRhythm } from '../components/PersonalRhythm';
 import type { StoreApi } from '../hooks/useStore';
 import { buildMorningDigest, mailtoForDigest } from '../lib/digest';
-import { APP_TODAY, formatTime, isAppToday } from '../lib/dates';
+import {
+  APP_TODAY,
+  careKindLabel,
+  eventKindLabel,
+  formatTime,
+  isAppToday,
+} from '../lib/dates';
 import { logMetric } from '../lib/metrics';
 import { formatPhoneDisplay, telHref } from '../lib/phone';
 
@@ -17,43 +22,65 @@ type Props = {
 export function TodayPage({ store, onNavigate }: Props) {
   const { state } = store;
   const digest = useMemo(() => buildMorningDigest(state), [state]);
-  const [digestSaved, setDigestSaved] = useState(false);
+  const [digestStatus, setDigestStatus] = useState<'idle' | 'ready' | 'error'>('idle');
+  const [digestError, setDigestError] = useState<string | null>(null);
   const [emailHint, setEmailHint] = useState<string | null>(null);
+  const [emailConfirmOpen, setEmailConfirmOpen] = useState(false);
+  const [emailBanner, setEmailBanner] = useState<string | null>(null);
+  const [briefHiddenToday, setBriefHiddenToday] = useState(false);
 
   const todayEvents = state.events
     .filter((e) => isAppToday(e.start))
     .sort((a, b) => a.start.localeCompare(b.start));
+  const visibleEvents = todayEvents.slice(0, 3);
+  const moreEvents = Math.max(0, todayEvents.length - visibleEvents.length);
   const careDue = [...digest.overdueCare, ...digest.dueTodayCare];
+  const nextPerson = careDue[0] ?? null;
   const openTasks = state.tasks.filter((t) => !t.done);
-  const digestsOn = state.settings.digestsEnabled !== false;
+  const digestsOn = state.settings.digestsEnabled !== false && !briefHiddenToday;
+  const activeSermon =
+    state.sermons.find((s) => s.status === 'draft' || s.status === 'ready') ??
+    state.sermons[0];
 
   useEffect(() => {
     if (!digestsOn) return;
     let cancelled = false;
+    setDigestStatus('idle');
+    setDigestError(null);
     void fetch('/api/digest', {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ channel: 'in_app' }),
     })
-      .then((r) => (r.ok ? r.json() : null))
+      .then(async (r) => {
+        if (!r.ok) throw new Error('Couldn’t save the morning brief.');
+        return r.json();
+      })
       .then((data) => {
-        if (!cancelled && data?.ok) {
-          setDigestSaved(true);
+        if (cancelled) return;
+        if (data?.ok) {
+          setDigestStatus('ready');
           logMetric('digest_saved', digest.date, { channel: 'in_app' });
+        } else {
+          setDigestStatus('error');
+          setDigestError('Couldn’t save the morning brief. Try again.');
         }
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (cancelled) return;
+        setDigestStatus('error');
+        setDigestError('Couldn’t reach your desk. The brief is still here on this phone.');
+      });
     return () => {
       cancelled = true;
     };
   }, [digestsOn, digest.date]);
 
-  async function emailDigest() {
+  async function confirmEmailDigest() {
     const preferred =
-      state.settings.digestEmail?.trim() ||
-      emailHint ||
-      undefined;
+      state.settings.digestEmail?.trim() || emailHint || undefined;
+    setEmailConfirmOpen(false);
     try {
       const res = await fetch('/api/digest', {
         method: 'POST',
@@ -61,13 +88,34 @@ export function TodayPage({ store, onNavigate }: Props) {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ channel: 'email', markEmailed: true }),
       });
+      if (!res.ok) throw new Error('save_failed');
       const data = (await res.json()) as { mailtoHint?: string | null; ok?: boolean };
       if (data.mailtoHint) setEmailHint(data.mailtoHint);
       const to = preferred || data.mailtoHint || '';
+      setDigestStatus('ready');
+      setEmailBanner('Draft opened in mail · brief marked for today');
       window.location.href = mailtoForDigest(digest, to);
-      setDigestSaved(true);
     } catch {
-      window.location.href = mailtoForDigest(digest, preferred);
+      setDigestStatus('error');
+      setDigestError('Couldn’t prepare the email draft. You can still copy from Settings later.');
+    }
+  }
+
+  async function retryDigestSave() {
+    setDigestError(null);
+    setDigestStatus('idle');
+    try {
+      const res = await fetch('/api/digest', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ channel: 'in_app' }),
+      });
+      if (!res.ok) throw new Error('fail');
+      setDigestStatus('ready');
+    } catch {
+      setDigestStatus('error');
+      setDigestError('Still couldn’t save. You’re fine working offline on this phone.');
     }
   }
 
@@ -79,17 +127,16 @@ export function TodayPage({ store, onNavigate }: Props) {
         <p className="hero-lede">One clear morning. Who needs you, what’s next, what you’re preaching.</p>
       </header>
 
-      <div className="status-strip list-enter">
-        <span className="status-pill tabular">
-          {careDue.length === 1 ? '1 person waiting' : `${careDue.length} people waiting`}
-        </span>
-        <span className="status-pill meta tabular">
-          {openTasks.length === 1 ? '1 task left' : `${openTasks.length} tasks left`}
-        </span>
-        <span className="status-pill calm tabular">{state.reading.streak} days reading</span>
-      </div>
+      {emailBanner && (
+        <p className="banner-note list-enter" role="status">
+          {emailBanner}
+          <button type="button" className="link-quiet" onClick={() => setEmailBanner(null)}>
+            Dismiss
+          </button>
+        </p>
+      )}
 
-      {digestsOn && (
+      {digestsOn ? (
         <section className="section">
           <div className="digest-plane list-enter">
             <div className="digest-head">
@@ -100,7 +147,7 @@ export function TodayPage({ store, onNavigate }: Props) {
               <button
                 className="cta secondary digest-mail"
                 type="button"
-                onClick={() => void emailDigest()}
+                onClick={() => setEmailConfirmOpen(true)}
               >
                 <Mail size={15} strokeWidth={1.75} aria-hidden />
                 Email draft
@@ -112,11 +159,39 @@ export function TodayPage({ store, onNavigate }: Props) {
               {digest.focus}
             </p>
 
-            {(digest.overdueCare.length > 0 || digest.dueTodayCare.length > 0) && (
+            {nextPerson && (
+              <div className="next-act">
+                <p className="digest-block-title">Start here</p>
+                <p className="row-title">{nextPerson.name}</p>
+                <p className="row-sub">
+                  {careKindLabel(nextPerson.kind)}
+                  {nextPerson.overdueDays > 0
+                    ? ` · ${nextPerson.overdueDays === 1 ? '1 day overdue' : `${nextPerson.overdueDays} days overdue`}`
+                    : ' · due today'}
+                  {nextPerson.priority === 'high' ? ' · high priority' : ''}
+                </p>
+                <p className="row-sub" style={{ marginTop: 6 }}>
+                  {nextPerson.situation}
+                </p>
+                <div className="card-actions" style={{ marginTop: 12, paddingTop: 12 }}>
+                  {nextPerson.phone && (
+                    <a className="cta" href={telHref(nextPerson.phone)}>
+                      <Phone size={15} strokeWidth={1.75} aria-hidden />
+                      Call {formatPhoneDisplay(nextPerson.phone)}
+                    </a>
+                  )}
+                  <button className="cta secondary" type="button" onClick={() => onNavigate('care')}>
+                    Open care notes
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {careDue.length > 1 && (
               <div className="digest-block">
-                <p className="digest-block-title">Care follow-ups</p>
+                <p className="digest-block-title">Also waiting</p>
                 <ul className="digest-list">
-                  {digest.overdueCare.map((person) => (
+                  {careDue.slice(1, 3).map((person) => (
                     <li key={person.id}>
                       <button
                         type="button"
@@ -125,35 +200,35 @@ export function TodayPage({ store, onNavigate }: Props) {
                       >
                         <strong>{person.name}</strong>
                         <span>
-                          {person.kind}
-                          {person.overdueDays > 0
-                            ? ` · ${person.overdueDays === 1 ? '1 day overdue' : `${person.overdueDays} days overdue`}`
-                            : ''}
+                          {careKindLabel(person.kind)}
+                          {person.priority === 'high' ? ' · high priority' : ''}
                         </span>
                       </button>
                     </li>
                   ))}
-                  {digest.dueTodayCare.map((person) => (
-                    <li key={person.id}>
-                      <button
-                        type="button"
-                        className="digest-link"
-                        onClick={() => onNavigate('care')}
-                      >
-                        <strong>{person.name}</strong>
-                        <span>{person.kind} · due today</span>
-                      </button>
-                    </li>
-                  ))}
                 </ul>
+                {careDue.length > 3 && (
+                  <button className="link-quiet" type="button" onClick={() => onNavigate('care')}>
+                    All care ({careDue.length})
+                  </button>
+                )}
               </div>
+            )}
+
+            {careDue.length === 0 && (
+              <p className="empty" style={{ marginTop: 8 }}>
+                Nobody’s waiting on a follow-up today.{' '}
+                <button className="link-quiet" type="button" onClick={() => onNavigate('care')}>
+                  Open care
+                </button>
+              </p>
             )}
 
             {digest.dueTasks.length > 0 && (
               <div className="digest-block">
                 <p className="digest-block-title">Due on the desk</p>
                 <ul className="digest-list">
-                  {digest.dueTasks.slice(0, 4).map((task) => (
+                  {digest.dueTasks.slice(0, 3).map((task) => (
                     <li key={task.id}>
                       <button
                         type="button"
@@ -176,25 +251,41 @@ export function TodayPage({ store, onNavigate }: Props) {
               </p>
             )}
 
-            <p className="meta digest-foot">
-              {digestSaved
-                ? 'Brief saved to your desk for today.'
-                : `Ready around ${formatHour(state.settings.morningDigestHour)} — stays personal to you.`}
-            </p>
+            {digestError && (
+              <p className="error-note" role="alert">
+                {digestError}{' '}
+                <button className="link-quiet" type="button" onClick={() => void retryDigestSave()}>
+                  Retry
+                </button>
+              </p>
+            )}
+
+            <div className="digest-foot-row">
+              <p className="meta digest-foot">
+                {digestStatus === 'ready'
+                  ? 'On your desk for today.'
+                  : `Ready around ${formatHour(state.settings.morningDigestHour)} — stays personal to you.`}
+              </p>
+              <button
+                className="link-quiet"
+                type="button"
+                onClick={() => setBriefHiddenToday(true)}
+              >
+                Hide brief today
+              </button>
+            </div>
           </div>
         </section>
+      ) : (
+        state.settings.digestsEnabled !== false && (
+          <p className="meta" style={{ marginBottom: 16 }}>
+            Morning brief hidden for today.{' '}
+            <button className="link-quiet" type="button" onClick={() => setBriefHiddenToday(false)}>
+              Show it
+            </button>
+          </p>
+        )
       )}
-
-      <section className="section">
-        <PersonalRhythm state={state} compact />
-      </section>
-
-      <section className="section">
-        <div className="focus-plane">
-          <p className="focus-label">What matters today</p>
-          <p className="focus-text">{state.settings.weeklyFocus}</p>
-        </div>
-      </section>
 
       <section className="section">
         <div className="section-head">
@@ -205,7 +296,7 @@ export function TodayPage({ store, onNavigate }: Props) {
         </div>
         <div className="row-list list-enter">
           {todayEvents.length === 0 && <p className="empty">Calendar’s clear for today.</p>}
-          {todayEvents.map((event) => (
+          {visibleEvents.map((event) => (
             <button
               key={event.id}
               className="row row-interactive"
@@ -214,52 +305,16 @@ export function TodayPage({ store, onNavigate }: Props) {
               <span className="time-chip">{formatTime(event.start)}</span>
               <span>
                 <p className="row-title">{event.title}</p>
-                <p className="row-sub">{event.location || event.kind}</p>
+                <p className="row-sub">{event.location || eventKindLabel(event.kind)}</p>
               </span>
-              <span className={`badge ${event.kind}`}>{event.kind}</span>
+              <span className={`badge ${event.kind}`}>{eventKindLabel(event.kind)}</span>
             </button>
           ))}
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="section-head">
-          <h2>Need a call or visit</h2>
-          <button className="link-quiet" onClick={() => onNavigate('care')}>
-            Everyone
-          </button>
-        </div>
-        <div className="row-list list-enter">
-          {careDue.map((person) => (
-            <div key={person.id} className="row" style={{ gridTemplateColumns: 'auto 1fr' }}>
-              <span className={`badge ${person.priority === 'high' ? 'high' : person.kind}`}>
-                {person.kind}
-              </span>
-              <span>
-                <p className="row-title">{person.name}</p>
-                <p className="row-sub">{person.situation}</p>
-                {person.phone && (
-                  <p className="row-sub" style={{ marginTop: 8 }}>
-                    <a
-                      className="phone-link tabular"
-                      href={telHref(person.phone)}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <Phone size={14} strokeWidth={1.75} aria-hidden />
-                      {formatPhoneDisplay(person.phone)}
-                    </a>
-                    <button
-                      className="link-quiet"
-                      style={{ marginLeft: 12 }}
-                      onClick={() => onNavigate('care')}
-                    >
-                      Notes
-                    </button>
-                  </p>
-                )}
-              </span>
-            </div>
-          ))}
+          {moreEvents > 0 && (
+            <button className="link-quiet" type="button" onClick={() => onNavigate('calendar')}>
+              {moreEvents === 1 ? '1 more today' : `${moreEvents} more today`}
+            </button>
+          )}
         </div>
       </section>
 
@@ -273,7 +328,7 @@ export function TodayPage({ store, onNavigate }: Props) {
               <BookOpen size={18} strokeWidth={1.75} aria-hidden />
             </span>
             <strong>Back to the sermon</strong>
-            <span>Hope That Holds</span>
+            <span>{activeSermon?.title ?? 'Open sermon prep'}</span>
           </button>
           <button className="action" onClick={() => onNavigate('prayer')}>
             <span className="action-icon">
@@ -287,7 +342,9 @@ export function TodayPage({ store, onNavigate }: Props) {
               <CheckCircle2 size={18} strokeWidth={1.75} aria-hidden />
             </span>
             <strong>Finish a few things</strong>
-            <span className="tabular">{openTasks.length} still open</span>
+            <span className="tabular">
+              {openTasks.length === 1 ? '1 still open' : `${openTasks.length} still open`}
+            </span>
           </button>
           <button className="action" onClick={() => onNavigate('care')}>
             <span className="action-icon">
@@ -300,6 +357,39 @@ export function TodayPage({ store, onNavigate }: Props) {
       </section>
 
       <p className="sample-note">Demo week · Dec 5, 2026 · stays on this phone/browser.</p>
+
+      {emailConfirmOpen && (
+        <div className="confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="email-confirm-title">
+          <div className="confirm-card">
+            <div className="confirm-card-head">
+              <h2 id="email-confirm-title">Email this brief?</h2>
+              <button
+                type="button"
+                className="icon-close"
+                aria-label="Cancel"
+                onClick={() => setEmailConfirmOpen(false)}
+              >
+                <X size={18} strokeWidth={1.75} />
+              </button>
+            </div>
+            <p className="field-help">
+              Opens your mail app with today’s care and focus filled in. Nothing is sent until you hit send there.
+            </p>
+            <div className="card-actions">
+              <button className="cta" type="button" onClick={() => void confirmEmailDigest()}>
+                Open mail draft
+              </button>
+              <button
+                className="cta secondary"
+                type="button"
+                onClick={() => setEmailConfirmOpen(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

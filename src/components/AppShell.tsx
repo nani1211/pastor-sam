@@ -19,13 +19,22 @@ export type PageId =
   | 'tasks'
   | 'settings';
 
-const NAV: { id: PageId; label: string; Icon: LucideIcon; group: string }[] = [
-  { id: 'today', label: 'Today', Icon: Home, group: 'desk' },
-  { id: 'sermons', label: 'Sermon', Icon: BookOpen, group: 'desk' },
-  { id: 'care', label: 'Care', Icon: Heart, group: 'desk' },
-  { id: 'calendar', label: 'Week', Icon: CalendarDays, group: 'desk' },
-  { id: 'prayer', label: 'Prayer', Icon: Flame, group: 'habits' },
-  { id: 'tasks', label: 'Tasks', Icon: CheckCircle2, group: 'habits' },
+/** Primary phone tabs — Settings lives in the bar too; Prayer/Tasks via Jump in + side nav. */
+const BOTTOM_NAV: { id: PageId; label: string; Icon: LucideIcon }[] = [
+  { id: 'today', label: 'Today', Icon: Home },
+  { id: 'care', label: 'Care', Icon: Heart },
+  { id: 'sermons', label: 'Sermon', Icon: BookOpen },
+  { id: 'calendar', label: 'Week', Icon: CalendarDays },
+  { id: 'settings', label: 'Settings', Icon: Settings },
+];
+
+const SIDE_NAV: { id: PageId; label: string; Icon: LucideIcon }[] = [
+  { id: 'today', label: 'Today', Icon: Home },
+  { id: 'sermons', label: 'Sermon', Icon: BookOpen },
+  { id: 'care', label: 'Care', Icon: Heart },
+  { id: 'calendar', label: 'Week', Icon: CalendarDays },
+  { id: 'prayer', label: 'Prayer', Icon: Flame },
+  { id: 'tasks', label: 'Tasks', Icon: CheckCircle2 },
 ];
 
 type Props = {
@@ -41,7 +50,7 @@ export function AppShell({ page, onNavigate, children, careDueCount = 0 }: Props
       <aside className="side-nav" aria-label="Primary">
         <p className="side-brand">Pastor Sam</p>
         <p className="eyebrow side-eyebrow">My desk</p>
-        {NAV.map((item) => {
+        {SIDE_NAV.map((item) => {
           const active = page === item.id;
           return (
             <button
@@ -72,7 +81,7 @@ export function AppShell({ page, onNavigate, children, careDueCount = 0 }: Props
       <main>{children}</main>
 
       <nav className="bottom-nav" aria-label="Primary">
-        {NAV.map((item) => {
+        {BOTTOM_NAV.map((item) => {
           const active = page === item.id;
           return (
             <button
@@ -81,7 +90,12 @@ export function AppShell({ page, onNavigate, children, careDueCount = 0 }: Props
               onClick={() => onNavigate(item.id)}
               aria-current={active ? 'page' : undefined}
             >
-              <item.Icon size={16} strokeWidth={1.75} aria-hidden />
+              <span className="nav-icon-wrap">
+                <item.Icon size={18} strokeWidth={1.75} aria-hidden />
+                {item.id === 'care' && careDueCount > 0 && (
+                  <span className="nav-count mobile">{careDueCount}</span>
+                )}
+              </span>
               {item.label}
             </button>
           );
