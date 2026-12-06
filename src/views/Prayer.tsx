@@ -30,7 +30,7 @@ export function PrayerPage({ store }: Props) {
       <div className="habit-hero list-enter">
         <div>
           <p className="streak-num">{state.reading.streak}</p>
-          <p className="streak-label">mornings in a row · {state.reading.name}</p>
+          <p className="streak-label">day streak · {state.reading.name.replace(/\s+readings$/i, '')}</p>
         </div>
         <div style={{ textAlign: 'right' }}>
           <p style={{ margin: 0, fontSize: '0.85rem', opacity: 0.75 }}>Best stretch</p>
@@ -64,7 +64,7 @@ export function PrayerPage({ store }: Props) {
           </button>
         )}
 
-        <div className="reading-track list-enter">
+        <div className="row-list stack list-enter" style={{ marginTop: 14 }}>
           {state.reading.days.slice(0, 8).map((day) => (
             <button
               key={day.day}
@@ -99,7 +99,7 @@ export function PrayerPage({ store }: Props) {
           </button>
         </form>
 
-        <div className="row-list list-enter">
+        <div className="row-list stack list-enter">
           {openPrayers.map((prayer) => (
             <button key={prayer.id} className="task-row" onClick={() => togglePrayer(prayer.id)}>
               <span className="check" />
@@ -116,7 +116,7 @@ export function PrayerPage({ store }: Props) {
             <h3 style={{ marginTop: 22, fontSize: '1rem', color: 'var(--ink-muted)' }}>
               Thankful for these
             </h3>
-            <div className="row-list">
+            <div className="row-list stack">
               {answered.map((prayer) => (
                 <button
                   key={prayer.id}

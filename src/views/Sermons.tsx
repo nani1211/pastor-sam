@@ -74,13 +74,13 @@ export function SermonsPage({ store }: Props) {
       <h1 className="brand page-title">The message</h1>
       <p className="page-lede">Texts, outline, and the parts you’ve already written.</p>
 
-      <div className="row-list list-enter" style={{ marginBottom: 20 }}>
+      <div className="row-list stack list-enter" style={{ marginBottom: 20 }}>
         {[...state.sermons]
           .sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status))
           .map((sermon) => (
             <button
               key={sermon.id}
-              className="row row-interactive"
+              className="row row-interactive sermon-row"
               onClick={() => {
                 setActiveId(sermon.id);
                 setSuggestions([]);
@@ -101,9 +101,11 @@ export function SermonsPage({ store }: Props) {
               </span>
               <span>
                 <p className="row-title">{sermon.title}</p>
-                <p className="row-sub">{sermon.series}</p>
+                <p className="row-sub">
+                  {sermon.series}
+                  <span className="meta tabular"> · {format(parseISO(sermon.updatedAt), 'MMM d')}</span>
+                </p>
               </span>
-              <span className="meta tabular">{format(parseISO(sermon.updatedAt), 'MMM d')}</span>
             </button>
           ))}
       </div>

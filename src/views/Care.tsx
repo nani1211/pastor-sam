@@ -86,7 +86,7 @@ export function CarePage({ store }: Props) {
   return (
     <div className="page">
       <h1 className="brand page-title">Who you’re walking with</h1>
-      <p className="page-lede">Just your list — who to call, visit, or hold in prayer.</p>
+      <p className="page-lede">Who to call, visit, or pray for.</p>
 
       <p className="meta tabular" style={{ marginBottom: 14 }}>
         {dueCount === 1 ? '1 due today' : `${dueCount} due today`}
@@ -94,36 +94,35 @@ export function CarePage({ store }: Props) {
         {people.length} on your list
       </p>
 
-      <div className="row-list list-enter" style={{ marginBottom: 18 }}>
-        {people.map((person) => (
-          <button
-            key={person.id}
-            className="row row-interactive"
-            onClick={() => {
-              setActiveId(person.id);
-              setCloseNote('');
-              setSuggestions([]);
-              setAssistNote(null);
-            }}
-            data-selected={person.id === active.id ? 'true' : undefined}
-          >
-            <span className={`badge ${person.priority === 'high' ? 'high' : person.kind}`}>
-              {careKindLabel(person.kind)}
-              {person.priority === 'high' ? ' · High' : ''}
-            </span>
-            <span>
-              <p className="row-title">{person.name}</p>
-              <p className="row-sub">
-                Next: {formatHumanDate(person.nextFollowUp)}
-                {person.priority === 'high' ? ' · Don’t put this off' : ''}
-              </p>
-              {person.phone && (
-                <p className="row-sub tabular">{formatPhoneDisplay(person.phone)}</p>
-              )}
-            </span>
-            <span className="meta">{person.priority}</span>
-          </button>
-        ))}
+      <div className="row-list stack list-enter" style={{ marginBottom: 18 }}>
+        {people.map((person) => {
+          const dueSoon = person.nextFollowUp <= appDayIso();
+          return (
+            <button
+              key={person.id}
+              className="row row-interactive care-row"
+              onClick={() => {
+                setActiveId(person.id);
+                setCloseNote('');
+                setSuggestions([]);
+                setAssistNote(null);
+              }}
+              data-selected={person.id === active.id ? 'true' : undefined}
+              data-due={dueSoon ? 'today' : undefined}
+            >
+              <span className={`badge ${person.priority === 'high' ? 'high' : person.kind}`}>
+                {careKindLabel(person.kind)}
+              </span>
+              <span className="care-row-body">
+                <p className="row-title">{person.name}</p>
+                <p className={`row-sub${dueSoon ? ' due-now' : ''}`}>
+                  {dueSoon ? 'Due today' : `Next ${formatHumanDate(person.nextFollowUp)}`}
+                  {person.priority === 'high' ? ' · high' : ''}
+                </p>
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <article className="panel">

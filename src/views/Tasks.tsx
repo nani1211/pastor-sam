@@ -79,22 +79,16 @@ export function TasksPage({ store }: Props) {
         <h2>Still open</h2>
         <span className="tabular">{open.length}</span>
       </div>
-      <div className="row-list list-enter">
+      <div className="row-list stack list-enter">
         {open.map((task) => (
           <button key={task.id} className="task-row" onClick={() => toggleTask(task.id)}>
             <span className="check" />
             <span>
               <p className="row-title">{task.title}</p>
               <p className="row-sub">
-                {dueLabel(task.dueDate)} · {task.area}
+                {dueLabel(task.dueDate)}
+                {task.priority === 'high' ? ' · high' : ''}
               </p>
-            </span>
-            <span className={`badge ${task.priority}`}>
-              {task.priority === 'high'
-                ? 'High'
-                : task.priority === 'medium'
-                  ? 'Medium'
-                  : 'Low'}
             </span>
           </button>
         ))}
@@ -107,7 +101,7 @@ export function TasksPage({ store }: Props) {
             <h2>Finished</h2>
             <span className="tabular">{done.length}</span>
           </div>
-          <div className="row-list">
+          <div className="row-list stack">
             {done.map((task) => (
               <button key={task.id} className="task-row done" onClick={() => toggleTask(task.id)}>
                 <span className="check" />

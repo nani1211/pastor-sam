@@ -6,6 +6,7 @@ import {
   Flame,
   Heart,
   Home,
+  MoreHorizontal,
   Settings,
   X,
 } from 'lucide-react';
@@ -51,7 +52,8 @@ type Props = {
 
 export function AppShell({ page, onNavigate, children, careDueCount = 0 }: Props) {
   const [moreOpen, setMoreOpen] = useState(false);
-  const moreActive = page === 'prayer' || page === 'tasks' || page === 'settings';
+  const morePath = page === 'prayer' || page === 'tasks' || page === 'settings';
+  const moreCurrent = MORE_ITEMS.find((item) => item.id === page);
 
   function go(id: PageId) {
     setMoreOpen(false);
@@ -114,15 +116,20 @@ export function AppShell({ page, onNavigate, children, careDueCount = 0 }: Props
           );
         })}
         <button
-          className={`nav-btn${moreActive || moreOpen ? ' active' : ''}`}
+          className={`nav-btn${moreOpen ? ' active' : ''}${morePath && !moreOpen ? ' on-path' : ''}`}
           onClick={() => setMoreOpen(true)}
           aria-haspopup="dialog"
           aria-expanded={moreOpen}
+          aria-label={moreCurrent ? `More · ${moreCurrent.label}` : 'More'}
         >
           <span className="nav-icon-wrap">
-            <Settings size={19} strokeWidth={1.6} aria-hidden />
+            {moreCurrent && !moreOpen ? (
+              <moreCurrent.Icon size={19} strokeWidth={1.6} aria-hidden />
+            ) : (
+              <MoreHorizontal size={19} strokeWidth={1.6} aria-hidden />
+            )}
           </span>
-          More
+          {moreCurrent && !moreOpen ? moreCurrent.label.split(' ')[0] : 'More'}
         </button>
       </nav>
 
@@ -150,8 +157,9 @@ export function AppShell({ page, onNavigate, children, careDueCount = 0 }: Props
                 <button
                   key={item.id}
                   type="button"
-                  className="more-row"
+                  className={`more-row${page === item.id ? ' current' : ''}`}
                   onClick={() => go(item.id)}
+                  aria-current={page === item.id ? 'page' : undefined}
                 >
                   <span className="action-icon">
                     <item.Icon size={18} strokeWidth={1.6} aria-hidden />
